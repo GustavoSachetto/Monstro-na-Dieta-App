@@ -6,15 +6,29 @@ import 'core/theme/app_theme.dart';
 import 'features/abertura/presentation/splash_page.dart';
 import 'features/auth/presentation/login_page.dart';
 
+/// Para avisos que podem surgir em qualquer tela.
+final _mensageiro = GlobalKey<ScaffoldMessengerState>();
+
 class MonstroApp extends StatelessWidget {
   const MonstroApp({super.key, required this.injector});
 
   final Injector injector;
 
   @override
-  Widget build(BuildContext context) => Deps(
+  Widget build(BuildContext context) {
+    void avisar(String texto) => _mensageiro.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(texto)));
+    injector.conexao
+      ..aoReconectar = (() => avisar('Internet reconectada!'))
+      ..aoDesconectar = (() => avisar('Internet desconectada.'));
+    return _app();
+  }
+
+  Widget _app() => Deps(
     injector: injector,
     child: MaterialApp(
+      scaffoldMessengerKey: _mensageiro,
       title: 'Monstro na Dieta',
       debugShowCheckedModeBanner: false,
       theme: temaDoApp(),
@@ -31,7 +45,8 @@ class MonstroApp extends StatelessWidget {
       // confere o aparelho antes do login ou do app
       home: SplashPage(
         verificador: injector.verificador,
-        onEntrarOffline: () => injector.semInternet = true,
+        onEntrarOffline: injector.conexao.entrarOffline,
+        onAprovado: injector.conexao.iniciar,
         child: ListenableBuilder(
           listenable: injector.auth,
           builder: (_, _) =>

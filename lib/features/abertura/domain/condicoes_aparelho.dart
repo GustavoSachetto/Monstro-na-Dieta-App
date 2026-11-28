@@ -32,4 +32,10 @@ class CondicoesAparelho {
 
 abstract interface class VerificadorAparelho {
   Future<CondicoesAparelho> verificar();
+
+  /// A internet responde agora?
+  Future<bool> temInternet();
+
+  /// Avisa quando o aparelho troca de rede.
+  Stream<void> get mudancasDeRede;
 }

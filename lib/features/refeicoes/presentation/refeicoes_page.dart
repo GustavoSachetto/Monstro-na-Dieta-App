@@ -69,7 +69,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
     final deps = Deps.of(context);
     final c = deps.refeicoes;
     return ListenableBuilder(
-      listenable: Listenable.merge([c, deps.alimentos]),
+      listenable: Listenable.merge([c, deps.alimentos, deps.conexao]),
       builder: (context, _) => Tela(
         children: [
           Titulo(

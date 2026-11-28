@@ -35,9 +35,16 @@ class Titulo extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              texto,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                texto,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
           ?acao,
@@ -212,21 +219,19 @@ class _BordaTracejada extends CustomPainter {
   bool shouldRepaint(_BordaTracejada antigo) => false;
 }
 
-class BotaoVoltar extends StatelessWidget {
-  const BotaoVoltar({super.key, this.onTap});
-  final VoidCallback? onTap;
+/// Cabeçalho das telas internas: o título com o Voltar ao lado.
+class TituloComVoltar extends StatelessWidget {
+  const TituloComVoltar(this.texto, {super.key});
+  final String texto;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Botao.claro(
-        'Voltar',
-        icone: 'voltar',
-        compacto: true,
-        onTap: onTap ?? () => Navigator.of(context).pop(),
-      ),
+  Widget build(BuildContext context) => Titulo(
+    texto,
+    acao: Botao.claro(
+      'Voltar',
+      icone: 'voltar',
+      compacto: true,
+      onTap: () => Navigator.of(context).pop(),
     ),
   );
 }

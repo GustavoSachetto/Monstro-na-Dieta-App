@@ -89,6 +89,8 @@ class _NovoUtensilioPageState extends State<NovoUtensilioPage> {
   Widget build(BuildContext context) {
     final m = medidas;
     final campos = <Widget>[
+      if (widget.editando case final u?)
+        ImagemPrincipal(imagensDe(u.fotos, u.nome)),
       if (m == null)
         const Vazio('IA analisando as fotos...')
       else ...[
@@ -148,8 +150,7 @@ class _NovoUtensilioPageState extends State<NovoUtensilioPage> {
     return Scaffold(
       body: Tela(
         children: [
-          const BotaoVoltar(),
-          Titulo(
+          TituloComVoltar(
             widget.tipo == TipoUtensilio.colher
                 ? 'Nova colher'
                 : 'Novo recipiente',

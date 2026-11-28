@@ -3,6 +3,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import '../../features/abertura/data/verificador_do_aparelho.dart';
 import '../../features/abertura/domain/condicoes_aparelho.dart';
+import '../../features/abertura/presentation/conexao_controller.dart';
 import '../../features/alimentos/data/alimento_repository_impl.dart';
 import '../../features/alimentos/presentation/alimentos_controller.dart';
 import '../../features/assistente/data/assistente_repository_impl.dart';
@@ -51,6 +52,11 @@ class Injector {
     VerificadorAparelho? verificador,
   }) {
     this.verificador = verificador ?? VerificadorDoAparelho();
+    // com um verificador de mentira (testes) não há consulta periódica
+    conexao = ConexaoController(
+      this.verificador,
+      consultarSempre: verificador == null,
+    );
     this.gravador = gravador ?? GravadorDoAparelho();
     suporte = SuporteRepositoryImpl(db);
     tutorial = TutorialController(TutorialRepositoryImpl(db));
@@ -122,9 +128,10 @@ class Injector {
   late final Agente agente;
   late final TutorialController tutorial;
   late final VerificadorAparelho verificador;
+  late final ConexaoController conexao;
 
-  /// Entrou sem rede: o Tonhão e os cadastros por foto ficam de fora.
-  bool semInternet = false;
+  /// Entrou sem rede e ela ainda não voltou.
+  bool get semInternet => conexao.semInternet;
   late final AgendaDeLembretes lembretes;
   late final Gravador gravador;
   late final ReproducaoController reproducao;

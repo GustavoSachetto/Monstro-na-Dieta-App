@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -9,7 +10,8 @@ class VerificadorDoAparelho implements VerificadorAparelho {
   /// sem enviar nada do usuário.
   static final _teste = Uri.parse('https://www.gstatic.com/generate_204');
 
-  Future<bool> _temInternet() async {
+  @override
+  Future<bool> temInternet() async {
     // na web, a página já veio pela rede (e o navegador barraria o teste)
     if (kIsWeb) return true;
     try {
@@ -19,6 +21,9 @@ class VerificadorDoAparelho implements VerificadorAparelho {
       return false;
     }
   }
+
+  @override
+  Stream<void> get mudancasDeRede => Connectivity().onConnectivityChanged;
 
   /// RAM total (MB) e espaço livre (MB), só no Android e no iOS.
   Future<(int?, int?)> _memoria() async {
@@ -47,7 +52,7 @@ class VerificadorDoAparelho implements VerificadorAparelho {
     return CondicoesAparelho(
       ramMb: ram,
       livreMb: livre,
-      temInternet: await _temInternet(),
+      temInternet: await temInternet(),
     );
   }
 }

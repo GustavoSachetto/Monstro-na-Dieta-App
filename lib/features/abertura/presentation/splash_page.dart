@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/carregando.dart';
 import '../../../core/widgets/comuns.dart';
 import '../domain/condicoes_aparelho.dart';
 
@@ -9,11 +11,13 @@ class SplashPage extends StatefulWidget {
     super.key,
     required this.verificador,
     required this.onEntrarOffline,
+    required this.onAprovado,
     required this.child,
   });
 
   final VerificadorAparelho verificador;
   final VoidCallback onEntrarOffline;
+  final VoidCallback onAprovado;
   final Widget child;
 
   @override
@@ -40,6 +44,7 @@ class _SplashPageState extends State<SplashPage> {
     final condicoes = await widget.verificador.verificar();
     await minimo;
     if (!mounted) return;
+    if (condicoes.problemas.isEmpty) widget.onAprovado();
     setState(() {
       problemas = condicoes.problemas;
       podeSemRede = condicoes.soFaltaInternet;
@@ -73,12 +78,7 @@ class _SplashPageState extends State<SplashPage> {
                 ),
                 const SizedBox(height: 28),
                 if (falhas == null) ...const [
-                  Center(
-                    child: SizedBox.square(
-                      dimension: 28,
-                      child: CircularProgressIndicator(strokeWidth: 3),
-                    ),
-                  ),
+                  Center(child: Carregando()),
                   SizedBox(height: 12),
                   Text(
                     'Verificando o aparelho...',
@@ -91,8 +91,10 @@ class _SplashPageState extends State<SplashPage> {
                   Botao('Tentar de novo', onTap: _verificar),
                   if (podeSemRede) ...[
                     const SizedBox(height: 8),
-                    Botao.claro(
+                    Botao(
                       'Entrar offline',
+                      cor: Cores.campo,
+                      corTexto: Cores.cinza,
                       onTap: () {
                         widget.onEntrarOffline();
                         setState(() => problemas = const []);

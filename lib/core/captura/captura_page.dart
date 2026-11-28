@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/foto.dart';
 import '../theme/app_theme.dart';
+import '../widgets/carregando.dart';
 import '../widgets/comuns.dart';
 import 'mira_painter.dart';
 import 'roteiros.dart';
@@ -293,7 +294,7 @@ class _CapturaPageState extends State<_CapturaPage> {
             child: revisando
                 ? Image.memory(foto!, fit: BoxFit.contain)
                 : camera == null
-                ? const CircularProgressIndicator(color: Colors.white)
+                ? const Carregando(trilho: Colors.white24)
                 : CameraPreview(
                     camera!,
                     child: CustomPaint(painter: MiraPainter(passo.mira)),

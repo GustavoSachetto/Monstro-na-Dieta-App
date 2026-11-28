@@ -73,8 +73,9 @@ class _NovaMaquinaPageState extends State<NovaMaquinaPage> {
     return Scaffold(
       body: Tela(
         children: [
-          const BotaoVoltar(),
-          Titulo(foto == null ? 'Nova máquina' : 'Que máquina é essa?'),
+          TituloComVoltar(
+            foto == null ? 'Nova máquina' : 'Que máquina é essa?',
+          ),
           if (foto != null) ...[
             ClipRRect(
               borderRadius: BorderRadius.circular(18),

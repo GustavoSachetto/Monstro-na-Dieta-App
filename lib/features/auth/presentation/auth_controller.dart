@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/auth_repository.dart';
+import '../domain/rascunho_cadastro.dart';
 import '../domain/sessao.dart';
 
 class AuthController extends ChangeNotifier {
@@ -8,6 +9,9 @@ class AuthController extends ChangeNotifier {
 
   final AuthRepository _repo;
   Sessao? sessao;
+
+  /// Mantém o formulário de criar conta ao voltar e entrar de novo.
+  final rascunho = RascunhoCadastro();
   bool entrando = false;
 
   bool get logado => sessao != null;
@@ -36,6 +40,7 @@ class AuthController extends ChangeNotifier {
 
   Future<void> sair() async {
     await _repo.sair();
+    rascunho.limpar();
     sessao = null;
     notifyListeners();
   }

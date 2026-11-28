@@ -151,6 +151,8 @@ class _NovoAlimentoPageState extends State<NovoAlimentoPage> {
   Widget build(BuildContext context) {
     final m = medidas;
     final campos = <Widget>[
+      if (widget.editando case final a?)
+        ImagemPrincipal(imagensDe(a.fotos, a.nome)),
       if (m != null)
         Aviso(
           'IA mediu: ${numero(m.$1)} × ${numero(m.$2)} × ${numero(m.$3)} cm (valores fictícios nesta POC).',
@@ -195,8 +197,7 @@ class _NovoAlimentoPageState extends State<NovoAlimentoPage> {
     return Scaffold(
       body: Tela(
         children: [
-          const BotaoVoltar(),
-          const Titulo('Novo alimento'),
+          TituloComVoltar('Novo alimento'),
           Miniaturas([
             for (final lista in widget.fotos.values)
               for (final b in lista) Imagem.bytes(b),

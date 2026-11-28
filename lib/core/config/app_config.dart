@@ -10,4 +10,7 @@ abstract final class AppConfig {
 
   /// O que o app faz, mostrado ao tocar na versão. Quebras de linha: `\n`.
   static String get descricao => _env('APP_DESCRICAO');
+
+  /// Texto dos termos de uso; vazio dispensa o aceite no cadastro.
+  static String get termos => _env('TERMOS_DE_USO');
 }

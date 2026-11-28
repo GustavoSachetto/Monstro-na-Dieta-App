@@ -141,10 +141,10 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final assistente = Deps.of(context).assistente;
-    final semInternet = Deps.of(context).semInternet;
     return ListenableBuilder(
-      listenable: assistente,
+      listenable: Listenable.merge([assistente, Deps.of(context).conexao]),
       builder: (context, _) {
+        final semInternet = Deps.of(context).semInternet;
         if (!assistente.aberto && assistente.consumirAlteracao()) {
           _navegador = GlobalKey<NavigatorState>();
         }

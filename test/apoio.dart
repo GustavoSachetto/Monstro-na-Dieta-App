@@ -44,4 +44,10 @@ class AparelhoBom implements VerificadorAparelho {
   @override
   Future<CondicoesAparelho> verificar() async =>
       const CondicoesAparelho(temInternet: true);
+
+  @override
+  Future<bool> temInternet() async => true;
+
+  @override
+  Stream<void> get mudancasDeRede => const Stream.empty();
 }

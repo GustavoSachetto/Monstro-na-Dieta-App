@@ -72,7 +72,10 @@ class ItemLista extends StatelessWidget {
                     ),
                   ],
                 ),
-          leading: Avatar(imagem: imagens.firstOrNull, reserva: reserva),
+          leading: GestureDetector(
+            onTap: imagens.isEmpty ? null : () => abrirVisor(context, imagens),
+            child: Avatar(imagem: imagens.firstOrNull, reserva: reserva),
+          ),
           title: Text(
             titulo,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
@@ -86,7 +89,6 @@ class ItemLista extends StatelessWidget {
           ),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (imagens.isNotEmpty) Miniaturas(imagens),
             Row(
               children: [
                 Expanded(child: Text(detalhe ?? '', style: estiloSub)),

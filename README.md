@@ -126,11 +126,11 @@ Cada refeição vira uma notificação diária, distribuída entre 8h e 20h (rot
 
 Antes de entrar, o app exige internet, 200 MB livres e 2 GB de RAM (limites em `features/abertura/domain/condicoes_aparelho.dart`). RAM e espaço só são medidos no Android e no iOS.
 
-Se só faltar a internet, há **Entrar offline**: o Tonhão fica cinza e indisponível, os cadastros são formulários sem foto e "Comi fora" some. Vale até fechar o app.
+Se só faltar a internet, há **Entrar offline**: o Tonhão fica cinza e indisponível, os cadastros são formulários sem foto e "Comi fora" some. Quando a rede volta (aviso do aparelho ou checagem a cada 10 s), o app mostra "Internet reconectada!" e libera tudo. Se cair durante o uso (checagem a cada 30 s, além do aviso do aparelho), mostra "Internet desconectada." e entra no mesmo modo.
 
 Em todo cadastro por foto há **Cadastrar sem foto**, que abre o formulário direto.
 
-O login tem **Criar conta** e **Esqueci a senha**, também simulados: a conta é a única do aparelho e nenhum e-mail é enviado.
+O login tem **Criar conta** e **Esqueci a senha**, também simulados: a conta é a única do aparelho e nenhum e-mail é enviado. O que foi digitado em Criar conta é mantido só na memória até o app ser fechado. O cadastro exige aceitar os termos (`TERMOS_DE_USO` no `.env`, quebras com `\n`), liberado só depois de chegar ao fim do texto.
 
 ## Guia do primeiro acesso
 

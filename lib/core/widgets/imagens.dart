@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/foto.dart';
 import '../theme/app_theme.dart';
+import 'comuns.dart';
 import '../utils/texto.dart';
 
 /// Uma imagem do app: foto gravada (bytes) ou desenho de exemplo (asset).
@@ -103,6 +104,30 @@ List<Imagem> imagensDe(List<Foto> fotos, String nome, {bool maquina = false}) {
   return const [];
 }
 
+/// Uma imagem em destaque; ao tocar, abre todas em tela cheia.
+class ImagemPrincipal extends StatelessWidget {
+  const ImagemPrincipal(this.imagens, {super.key});
+  final List<Imagem> imagens;
+
+  @override
+  Widget build(BuildContext context) => imagens.isEmpty
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: GestureDetector(
+              onTap: () => abrirVisor(context, imagens),
+              child: Avatar(
+                imagem: imagens.first,
+                reserva: const SizedBox.shrink(),
+                tamanho: 96,
+              ),
+            ),
+          ),
+        );
+}
+
 /// Miniaturas; ao tocar, abre em tela cheia.
 class Miniaturas extends StatelessWidget {
   const Miniaturas(this.imagens, {super.key, this.tamanho = 56});
@@ -179,52 +204,63 @@ class _VisorState extends State<_Visor> {
     final varias = widget.imagens.length > 1;
     return Scaffold(
       backgroundColor: const Color(0xFF0B120E),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-      ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: widget.imagens[n].widget(ajuste: BoxFit.contain),
+      body: SafeArea(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // o mesmo Voltar, no mesmo lugar das outras telas
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Botao.claro(
+                  'Voltar',
+                  icone: 'voltar',
+                  compacto: true,
+                  onTap: () => Navigator.of(context).pop(),
                 ),
               ),
             ),
-          ),
-          if (varias)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: () => _passar(-1),
-                    icon: const Text(
-                      '‹',
-                      style: TextStyle(color: Colors.white, fontSize: 30),
-                    ),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: widget.imagens[n].widget(ajuste: BoxFit.contain),
                   ),
-                  Text(
-                    '${n + 1} de ${widget.imagens.length}',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  IconButton(
-                    onPressed: () => _passar(1),
-                    icon: const Text(
-                      '›',
-                      style: TextStyle(color: Colors.white, fontSize: 30),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-        ],
+            if (varias)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      onPressed: () => _passar(-1),
+                      icon: const Text(
+                        '‹',
+                        style: TextStyle(color: Colors.white, fontSize: 30),
+                      ),
+                    ),
+                    Text(
+                      '${n + 1} de ${widget.imagens.length}',
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    IconButton(
+                      onPressed: () => _passar(1),
+                      icon: const Text(
+                        '›',
+                        style: TextStyle(color: Colors.white, fontSize: 30),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

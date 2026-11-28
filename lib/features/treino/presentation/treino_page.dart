@@ -43,7 +43,7 @@ class _TreinoPageState extends State<TreinoPage> {
     final deps = Deps.of(context);
     final c = deps.treino;
     return ListenableBuilder(
-      listenable: Listenable.merge([c, deps.refeicoes]),
+      listenable: Listenable.merge([c, deps.refeicoes, deps.conexao]),
       builder: (context, _) => Tela(
         children: [
           Titulo(

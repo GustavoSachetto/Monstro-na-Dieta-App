@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/carregando.dart';
 import '../../../core/widgets/comuns.dart';
 import '../../../core/widgets/versao.dart';
 import '../domain/validar_login.dart';
@@ -137,12 +138,7 @@ class _LoginPageState extends State<LoginPage> {
                         foregroundColor: Cores.texto,
                       ),
                       child: auth.entrando
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                              ),
-                            )
+                          ? const Carregando(largura: 80)
                           : const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [

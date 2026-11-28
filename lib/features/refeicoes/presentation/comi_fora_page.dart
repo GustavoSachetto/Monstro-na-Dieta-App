@@ -48,8 +48,7 @@ class _ComiForaPageState extends State<ComiForaPage> {
     return Scaffold(
       body: Tela(
         children: [
-          const BotaoVoltar(),
-          Titulo('${widget.refeicao.nome} fora de casa'),
+          TituloComVoltar('${widget.refeicao.nome} fora de casa'),
           GestureDetector(
             onTap: () => abrirVisor(context, [Imagem.bytes(widget.foto)]),
             child: ClipRRect(
