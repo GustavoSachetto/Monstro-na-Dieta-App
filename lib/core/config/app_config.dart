@@ -1,7 +1,7 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-/// Desenvolvimento, homologação ou produção.
-enum Ambiente { dev, hml, prd }
+/// Desenvolvimento, homologação, dados de mentira ou produção.
+enum Ambiente { dev, hml, mock, prd }
 
 /// Dados do app vindos do `.env`.
 abstract final class AppConfig {

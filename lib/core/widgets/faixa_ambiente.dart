@@ -14,6 +14,7 @@ class FaixaDeAmbiente extends StatelessWidget {
     final cores = switch (ambiente) {
       Ambiente.dev => const [Color(0xFF4A9BFF), Color(0xFF1E5FD0)],
       Ambiente.hml => const [Color(0xFFFF6B5E), Color(0xFFCF2E2A)],
+      Ambiente.mock => const [Color(0xFFA8B1AD), Color(0xFF5F6966)],
       Ambiente.prd => null,
     };
     if (cores == null) return child;

@@ -142,4 +142,4 @@ Com 700 de largura ou mais (tablet ou celular deitado), o menu vai para a latera
 
 ## Ambientes
 
-`AMBIENTE` no `.env`: `DEV` (faixa azul), `HML` (faixa vermelha) ou `PRD` (sem faixa; é o padrão se faltar). Vale para o app e, no Android, também para o ícone. Depois de mudar, gere o app de novo. No Android, cada ambiente tem identificador (`.dev`, `.hml`) e nome próprios, então os três ficam instalados juntos, cada um com seus dados. O ícone do iOS não muda.
+`AMBIENTE` no `.env`: `DEV` (faixa azul), `HML` (faixa vermelha), `MOCK` (cinza) ou `PRD` (sem faixa; é o padrão se faltar). Vale para o app e, no Android, também para o ícone. Depois de mudar, gere o app de novo. No Android, cada ambiente tem identificador (`.dev`, `.hml`, `.mock`) e nome próprios, então os três ficam instalados juntos, cada um com seus dados. O ícone do iOS não muda.
