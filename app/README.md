@@ -2,8 +2,6 @@
 
 App Flutter (Android, iOS e web) com os dados salvos em **SQLite no próprio aparelho**. Ainda não há API nem login.
 
-Referências do produto: a POC em `../poc/index.html` e o modelo de dados em `../planejamento/DER.md`.
-
 ## Rodar
 
 ```bash
