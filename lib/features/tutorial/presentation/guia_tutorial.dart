@@ -215,6 +215,23 @@ class _Setas extends CustomPainter {
     }
 
     for (final (a, _) in areas) {
+      // item do menu lateral: a seta vem do lado
+      if (a.left < 100 && a.width < 100 && size.width >= 700) {
+        final ponta = Offset(a.right + 6 + 6 * pulo, a.center.dy);
+        _desenhar(
+          canvas,
+          [
+            const Offset(0, 0),
+            const Offset(15, -13),
+            const Offset(15, -5),
+            const Offset(32, -5),
+            const Offset(32, 5),
+            const Offset(15, 5),
+            const Offset(15, 13),
+          ].map((p) => ponta + p).toList(),
+        );
+        continue;
+      }
       // alvo na metade de cima: a seta vem de baixo; senão, de cima
       final paraCima = a.center.dy < size.height / 2;
       final sentido = paraCima ? 1.0 : -1.0;
@@ -223,26 +240,29 @@ class _Setas extends CustomPainter {
         (paraCima ? a.bottom : a.top) + sentido * (6 + 6 * pulo),
       );
       Offset p(double x, double y) => ponta + Offset(x, y * sentido);
-      final seta = Path()
-        ..addPolygon([
-          p(0, 0),
-          p(13, 15),
-          p(5, 15),
-          p(5, 32),
-          p(-5, 32),
-          p(-5, 15),
-          p(-13, 15),
-        ], true);
-      canvas.drawPath(seta, Paint()..color = Cores.laranja);
-      canvas.drawPath(
-        seta,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeJoin = StrokeJoin.round
-          ..color = Colors.white,
-      );
+      _desenhar(canvas, [
+        p(0, 0),
+        p(13, 15),
+        p(5, 15),
+        p(5, 32),
+        p(-5, 32),
+        p(-5, 15),
+        p(-13, 15),
+      ]);
     }
+  }
+
+  void _desenhar(Canvas canvas, List<Offset> pontos) {
+    final seta = Path()..addPolygon(pontos, true);
+    canvas.drawPath(seta, Paint()..color = Cores.laranja);
+    canvas.drawPath(
+      seta,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..color = Colors.white,
+    );
   }
 
   @override

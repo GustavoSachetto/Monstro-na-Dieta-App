@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/responsivo.dart';
 import '../../../core/config/ia_config.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
@@ -171,7 +172,7 @@ class _AssistentePageState extends State<AssistentePage> {
       builder: (context, _) => Material(
         color: Colors.white,
         child: SafeArea(
-          bottom: false,
+          bottom: telaLarga(context),
           child: Column(
             children: [
               // mesmo título e margens das abas, para o botão não "pular"
@@ -187,7 +188,8 @@ class _AssistentePageState extends State<AssistentePage> {
                   ),
                 ),
               ),
-              _palco(c, deps.refeicoes.xpTotal),
+              if (MediaQuery.sizeOf(context).height >= 520)
+                _palco(c, deps.refeicoes.xpTotal),
               Expanded(
                 // segurar o dedo no texto seleciona e permite copiar
                 child: SelectionArea(

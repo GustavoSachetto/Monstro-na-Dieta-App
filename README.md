@@ -135,3 +135,11 @@ O login tem **Criar conta** e **Esqueci a senha**, também simulados: a conta é
 ## Guia do primeiro acesso
 
 No primeiro login o Tonhão explica o app em 6 passos (textos em `features/tutorial/domain/passos.dart`), com Pular e Próximo, e setas no que está sendo explicado. Em Config → Conta, **Rever tutorial** mostra de novo. Depois de concluir ou pular, não aparece mais.
+
+## Tablets
+
+Com 700 de largura ou mais (tablet ou celular deitado), o menu vai para a lateral, as abas usam duas colunas e o Tonhão abre como painel à direita (`core/widgets/responsivo.dart`).
+
+## Ambientes
+
+`AMBIENTE` no `.env`: `DEV` (faixa azul), `HML` (faixa vermelha) ou `PRD` (sem faixa; é o padrão se faltar). Vale para o app e, no Android, também para o ícone. Depois de mudar, gere o app de novo. No Android, cada ambiente tem identificador (`.dev`, `.hml`) e nome próprios, então os três ficam instalados juntos, cada um com seus dados. O ícone do iOS não muda.

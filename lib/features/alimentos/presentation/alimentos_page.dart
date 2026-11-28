@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/responsivo.dart';
 import '../../../core/captura/captura_page.dart';
 import '../../../core/captura/roteiros.dart';
 import '../../../core/di/injector.dart';
@@ -51,6 +52,7 @@ class _AlimentosPageState extends State<AlimentosPage> {
             .where((a) => Busca.combina(a.nome, termo))
             .toList();
         return Tela(
+          larga: true,
           children: [
             const Titulo('Alimentos'),
             Busca(
@@ -63,34 +65,38 @@ class _AlimentosPageState extends State<AlimentosPage> {
             ),
             const SizedBox(height: 10),
             if (itens.isEmpty) const Vazio('Nenhum alimento encontrado.'),
-            for (final a in itens)
-              ItemLista(
-                key: ValueKey(a.id),
-                titulo: a.nome,
-                subtitulo: '${numero(a.qtdReferencia)} ${a.unidade.name}',
-                selos: SelosMacros(
-                  p: numero(a.proteina),
-                  c: numero(a.carbo),
-                  g: numero(a.gordura),
-                ),
-                valor: '${a.kcal.round()}',
-                unidadeValor: 'kcal',
-                imagens: imagensDe(a.fotos, a.nome),
-                reserva: Text(
-                  a.nome.substring(0, 1).toUpperCase(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 18,
+            Grade(
+              children: [
+                for (final a in itens)
+                  ItemLista(
+                    key: ValueKey(a.id),
+                    titulo: a.nome,
+                    subtitulo: '${numero(a.qtdReferencia)} ${a.unidade.name}',
+                    selos: SelosMacros(
+                      p: numero(a.proteina),
+                      c: numero(a.carbo),
+                      g: numero(a.gordura),
+                    ),
+                    valor: '${a.kcal.round()}',
+                    unidadeValor: 'kcal',
+                    imagens: imagensDe(a.fotos, a.nome),
+                    reserva: Text(
+                      a.nome.substring(0, 1).toUpperCase(),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                      ),
+                    ),
+                    detalhe: _volume(a),
+                    onEditar: () => abrirFolha<void>(
+                      context,
+                      'Editar alimento',
+                      (_) => NovoAlimentoPage.editar(a),
+                    ),
+                    onExcluir: () => c.excluir(a.id!),
                   ),
-                ),
-                detalhe: _volume(a),
-                onEditar: () => abrirFolha<void>(
-                  context,
-                  'Editar alimento',
-                  (_) => NovoAlimentoPage.editar(a),
-                ),
-                onExcluir: () => c.excluir(a.id!),
-              ),
+              ],
+            ),
           ],
         );
       },

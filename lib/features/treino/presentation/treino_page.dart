@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/responsivo.dart';
 import '../../../core/captura/captura_page.dart';
 import '../../../core/captura/roteiros.dart';
 import '../../../core/di/injector.dart';
@@ -45,6 +46,7 @@ class _TreinoPageState extends State<TreinoPage> {
     return ListenableBuilder(
       listenable: Listenable.merge([c, deps.refeicoes, deps.conexao]),
       builder: (context, _) => Tela(
+        larga: true,
         children: [
           Titulo(
             'Treino',
@@ -88,15 +90,19 @@ class _TreinoPageState extends State<TreinoPage> {
       Botao('Fotografar máquina', icone: 'camera', onTap: _fotografarMaquina),
     const SizedBox(height: 10),
     if (c.maquinas.isEmpty) const Vazio('Nenhuma máquina no catálogo.'),
-    for (final m in c.maquinas)
-      ItemLista(
-        key: ValueKey(m.id),
-        titulo: m.nome,
-        subtitulo: m.grupo.nome,
-        imagens: imagensDe(m.fotos, m.nome, maquina: true),
-        reserva: const Icone('haltere', cor: Cores.verde),
-        onExcluir: () => c.excluirMaquina(m.id!),
-      ),
+    Grade(
+      children: [
+        for (final m in c.maquinas)
+          ItemLista(
+            key: ValueKey(m.id),
+            titulo: m.nome,
+            subtitulo: m.grupo.nome,
+            imagens: imagensDe(m.fotos, m.nome, maquina: true),
+            reserva: const Icone('haltere', cor: Cores.verde),
+            onExcluir: () => c.excluirMaquina(m.id!),
+          ),
+      ],
+    ),
   ];
 
   List<Widget> _meuTreino(TreinoController c) {
@@ -154,7 +160,7 @@ class _TreinoPageState extends State<TreinoPage> {
             ),
             if (visiveis.isEmpty)
               const Vazio('Toque em Editar para adicionar.'),
-            for (final e in visiveis) _exercicio(c, e),
+            Grade(children: [for (final e in visiveis) _exercicio(c, e)]),
             Revelar(
               visivel: editando,
               child: Padding(

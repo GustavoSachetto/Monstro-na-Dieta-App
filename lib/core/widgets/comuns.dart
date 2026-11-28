@@ -8,15 +8,24 @@ const estiloSub = TextStyle(fontSize: 12, color: Cores.cinza, height: 1.5);
 
 /// Lista rolável padrão de uma aba (com folga para o botão do Tonhão).
 class Tela extends StatelessWidget {
-  const Tela({super.key, required this.children});
+  const Tela({super.key, required this.children, this.larga = false});
   final List<Widget> children;
+
+  /// Abas principais: em tablets usam bem mais que a largura de um formulário.
+  final bool larga;
 
   @override
   Widget build(BuildContext context) => SafeArea(
     bottom: false,
-    child: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
-      children: children,
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: larga ? 1000 : 520),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
+          children: children,
+        ),
+      ),
     ),
   );
 }

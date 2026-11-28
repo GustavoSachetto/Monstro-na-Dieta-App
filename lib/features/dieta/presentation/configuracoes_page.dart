@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/responsivo.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/datas.dart';
@@ -67,6 +68,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) => Tela(
+        larga: true,
         children: [
           const Titulo('Configurações'),
           Alternador<bool>(
@@ -82,101 +84,113 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
               setState(() => vendoConta = v);
             },
           ),
-          if (!vendoConta) ...const [
-            TreineiCard(),
-            ReferenciaCard(),
-            Calendarios(),
-          ] else ...[
-            Cartao(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Campo(
-                    'Nome',
-                    controller: nome,
-                    onChanged: (v) => c.atualizarUsuario(nome: v),
-                  ),
-                  _par([
-                    Campo(
-                      'Idade',
-                      controller: idade,
-                      numerico: true,
-                      onChanged: (v) {
-                        final n = int.tryParse(v);
-                        if (n != null && n > 0 && n < 130) {
-                          c.atualizarUsuario(idade: n);
-                        }
-                      },
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Rotulo('Sexo'),
-                        Alternador<String>(
-                          destacado: true,
-                          valor: c.usuario.sexo,
-                          opcoes: const [
-                            OpcaoAlternador('M', 'Masculino'),
-                            OpcaoAlternador('F', 'Feminino'),
-                          ],
-                          onChanged: (v) => c.atualizarUsuario(sexo: v),
+          if (!vendoConta)
+            const Grade(
+              children: [
+                // a ordem alterna entre as colunas
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [TreineiCard(), ReferenciaCard()],
+                ),
+                Calendarios(),
+              ],
+            )
+          else
+            Grade(
+              children: [
+                Cartao(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Campo(
+                        'Nome',
+                        controller: nome,
+                        onChanged: (v) => c.atualizarUsuario(nome: v),
+                      ),
+                      _par([
+                        Campo(
+                          'Idade',
+                          controller: idade,
+                          numerico: true,
+                          onChanged: (v) {
+                            final n = int.tryParse(v);
+                            if (n != null && n > 0 && n < 130) {
+                              c.atualizarUsuario(idade: n);
+                            }
+                          },
                         ),
-                      ],
-                    ),
-                  ]),
-                  const Rotulo('Data da última avaliação'),
-                  Material(
-                    color: Cores.campo,
-                    borderRadius: BorderRadius.circular(14),
-                    child: ListTile(
-                      title: Text(
-                        porExtenso(c.avaliacao.data),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Rotulo('Sexo'),
+                            Alternador<String>(
+                              destacado: true,
+                              valor: c.usuario.sexo,
+                              opcoes: const [
+                                OpcaoAlternador('M', 'Masculino'),
+                                OpcaoAlternador('F', 'Feminino'),
+                              ],
+                              onChanged: (v) => c.atualizarUsuario(sexo: v),
+                            ),
+                          ],
+                        ),
+                      ]),
+                      const Rotulo('Data da última avaliação'),
+                      Material(
+                        color: Cores.campo,
+                        borderRadius: BorderRadius.circular(14),
+                        child: ListTile(
+                          title: Text(
+                            porExtenso(c.avaliacao.data),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          trailing: const Icone('calendario', cor: Cores.verde),
+                          onTap: () => folhaData(
+                            context,
+                            titulo: 'Data da última avaliação',
+                            atual: c.avaliacao.data,
+                            onEscolher: (d) => c.atualizarAvaliacao(data: d),
+                          ),
+                        ),
                       ),
-                      trailing: const Icone('calendario', cor: Cores.verde),
-                      onTap: () => folhaData(
-                        context,
-                        titulo: 'Data da última avaliação',
-                        atual: c.avaliacao.data,
-                        onEscolher: (d) => c.atualizarAvaliacao(data: d),
-                      ),
-                    ),
+                      const SizedBox(height: 12),
+                      _par([
+                        Campo(
+                          'Altura (cm)',
+                          controller: altura,
+                          numerico: true,
+                          onChanged: (v) {
+                            final n = lerNumero(v);
+                            if (n != null) c.atualizarAvaliacao(alturaCm: n);
+                          },
+                        ),
+                        Campo(
+                          'Peso atual',
+                          controller: peso,
+                          numerico: true,
+                          onChanged: (v) {
+                            final n = lerNumero(v);
+                            if (n != null && n > 0) {
+                              c.atualizarAvaliacao(pesoKg: n);
+                            }
+                          },
+                        ),
+                        Campo(
+                          'Peso objetivo',
+                          controller: objetivo,
+                          numerico: true,
+                          onChanged: (v) {
+                            final n = lerNumero(v);
+                            if (n != null) c.atualizarMeta(pesoObjetivoKg: n);
+                          },
+                        ),
+                      ]),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  _par([
-                    Campo(
-                      'Altura (cm)',
-                      controller: altura,
-                      numerico: true,
-                      onChanged: (v) {
-                        final n = lerNumero(v);
-                        if (n != null) c.atualizarAvaliacao(alturaCm: n);
-                      },
-                    ),
-                    Campo(
-                      'Peso atual',
-                      controller: peso,
-                      numerico: true,
-                      onChanged: (v) {
-                        final n = lerNumero(v);
-                        if (n != null && n > 0) c.atualizarAvaliacao(pesoKg: n);
-                      },
-                    ),
-                    Campo(
-                      'Peso objetivo',
-                      controller: objetivo,
-                      numerico: true,
-                      onChanged: (v) {
-                        final n = lerNumero(v);
-                        if (n != null) c.atualizarMeta(pesoObjetivoKg: n);
-                      },
-                    ),
-                  ]),
-                ],
-              ),
+                ),
+                const ContaCard(),
+              ],
             ),
-            const ContaCard(),
-          ],
         ],
       ),
     );

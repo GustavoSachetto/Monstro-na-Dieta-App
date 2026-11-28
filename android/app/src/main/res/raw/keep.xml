@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- usado só por nome, pelo plugin de notificações -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_notificacao" />
+    tools:keep="@mipmap/ic_launcher_dev,@mipmap/ic_launcher_hml,@drawable/ic_notificacao" />

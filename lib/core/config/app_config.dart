@@ -1,5 +1,8 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+/// Desenvolvimento, homologação ou produção.
+enum Ambiente { dev, hml, prd }
+
 /// Dados do app vindos do `.env`.
 abstract final class AppConfig {
   static String _env(String nome) =>
@@ -13,4 +16,9 @@ abstract final class AppConfig {
 
   /// Texto dos termos de uso; vazio dispensa o aceite no cadastro.
   static String get termos => _env('TERMOS_DE_USO');
+
+  /// `AMBIENTE` no `.env`; sem valor reconhecido, é produção.
+  static Ambiente get ambiente =>
+      Ambiente.values.asNameMap()[_env('AMBIENTE').toLowerCase()] ??
+      Ambiente.prd;
 }

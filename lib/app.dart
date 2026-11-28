@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/di/injector.dart';
 import 'core/routes/shell.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/faixa_ambiente.dart';
 import 'features/abertura/presentation/splash_page.dart';
 import 'features/auth/presentation/login_page.dart';
 
@@ -32,13 +33,15 @@ class MonstroApp extends StatelessWidget {
       title: 'Monstro na Dieta',
       debugShowCheckedModeBanner: false,
       theme: temaDoApp(),
-      // no computador e na web, a largura fica como a de um celular
-      builder: (context, child) => ColoredBox(
-        color: const Color(0xFFEEF1F0),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 430),
-            child: child,
+      // em monitores muito largos, o app para de esticar
+      builder: (context, child) => FaixaDeAmbiente(
+        child: ColoredBox(
+          color: const Color(0xFFEEF1F0),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1280),
+              child: child,
+            ),
           ),
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/responsivo.dart';
 import '../../../core/captura/captura_page.dart';
 import '../../../core/captura/roteiros.dart';
 import '../../../core/di/injector.dart';
@@ -71,6 +72,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
     return ListenableBuilder(
       listenable: Listenable.merge([c, deps.alimentos, deps.conexao]),
       builder: (context, _) => Tela(
+        larga: true,
         children: [
           Titulo(
             'Refeições',
@@ -84,8 +86,12 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
           ),
           const MetaCard(),
           // a chave acompanha o cartão quando a ordem muda
-          for (final r in c.refeicoes)
-            KeyedSubtree(key: ValueKey(r.id), child: _cartao(r)),
+          Grade(
+            children: [
+              for (final r in c.refeicoes)
+                KeyedSubtree(key: ValueKey(r.id), child: _cartao(r)),
+            ],
+          ),
           Revelar(
             visivel: editando,
             child: Botao(

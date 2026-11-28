@@ -16,7 +16,11 @@ class BarraMenu extends StatelessWidget {
     required this.indice,
     required this.onTap,
     this.marcar,
+    this.emPe = false,
   });
+
+  /// Na lateral, para tablets e celular deitado.
+  final bool emPe;
 
   final List<ItemMenu> itens;
   final int indice;
@@ -25,8 +29,69 @@ class BarraMenu extends StatelessWidget {
   /// Envolve cada item, para o guia saber onde ele está.
   final Widget Function(int indice, Widget item)? marcar;
 
+  static const _verde = BoxDecoration(
+    borderRadius: BorderRadius.all(Radius.circular(18)),
+    gradient: LinearGradient(
+      colors: [Color(0xFF2FB57B), Color(0xFF1A7D51)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+  );
+
+  Widget _item(int i, ItemMenu item) =>
+      marcar?.call(i, _botao(i, item)) ?? _botao(i, item);
+
+  Widget _lateral() => Container(
+    width: 96,
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.horizontal(right: Radius.circular(26)),
+      boxShadow: [
+        BoxShadow(
+          color: Color(0x1F12402A),
+          blurRadius: 20,
+          offset: Offset(4, 0),
+        ),
+      ],
+    ),
+    child: SafeArea(
+      right: false,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: SizedBox(
+            height: 62.0 * itens.length,
+            child: Stack(
+              children: [
+                AnimatedAlign(
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutBack,
+                  alignment: Alignment(0, -1 + 2 * indice / (itens.length - 1)),
+                  child: FractionallySizedBox(
+                    heightFactor: 1 / itens.length,
+                    widthFactor: 1,
+                    child: const DecoratedBox(decoration: _verde),
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, item) in itens.indexed)
+                      Expanded(child: _item(i, item)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => emPe ? _lateral() : _deitado();
+
+  Widget _deitado() => Container(
     decoration: const BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),

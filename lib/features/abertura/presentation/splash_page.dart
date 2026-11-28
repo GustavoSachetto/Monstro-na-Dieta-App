@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/responsivo.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/carregando.dart';
 import '../../../core/widgets/comuns.dart';
@@ -60,49 +61,51 @@ class _SplashPageState extends State<SplashPage> {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    width: 132,
-                    height: 132,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Monstro na Dieta',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 28),
-                if (falhas == null) ...const [
-                  Center(child: Carregando()),
-                  SizedBox(height: 12),
-                  Text(
-                    'Verificando o aparelho...',
-                    textAlign: TextAlign.center,
-                    style: estiloSub,
-                  ),
-                ] else ...[
-                  for (final falha in falhas) Aviso(falha),
-                  const SizedBox(height: 8),
-                  Botao('Tentar de novo', onTap: _verificar),
-                  if (podeSemRede) ...[
-                    const SizedBox(height: 8),
-                    Botao(
-                      'Entrar offline',
-                      cor: Cores.campo,
-                      corTexto: Cores.cinza,
-                      onTap: () {
-                        widget.onEntrarOffline();
-                        setState(() => problemas = const []);
-                      },
+            child: Estreito(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Image.asset(
+                      'assets/images/logo.png',
+                      width: 132,
+                      height: 132,
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Monstro na Dieta',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 28),
+                  if (falhas == null) ...const [
+                    Center(child: Carregando()),
+                    SizedBox(height: 12),
+                    Text(
+                      'Verificando o aparelho...',
+                      textAlign: TextAlign.center,
+                      style: estiloSub,
+                    ),
+                  ] else ...[
+                    for (final falha in falhas) Aviso(falha),
+                    const SizedBox(height: 8),
+                    Botao('Tentar de novo', onTap: _verificar),
+                    if (podeSemRede) ...[
+                      const SizedBox(height: 8),
+                      Botao(
+                        'Entrar offline',
+                        cor: Cores.campo,
+                        corTexto: Cores.cinza,
+                        onTap: () {
+                          widget.onEntrarOffline();
+                          setState(() => problemas = const []);
+                        },
+                      ),
+                    ],
                   ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

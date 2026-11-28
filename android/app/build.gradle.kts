@@ -4,6 +4,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// o mesmo AMBIENTE do .env escolhe ícone, nome e identificador do app, para
+// DEV, HML e PRD ficarem instalados juntos (vale a partir do próximo build)
+val ambiente = rootProject.file("../.env")
+    .takeIf { it.exists() }
+    ?.readLines()
+    ?.firstOrNull { it.startsWith("AMBIENTE=") }
+    ?.substringAfter("=")
+    ?.trim()
+    ?.trim('"')
+    ?.lowercase()
+
 android {
     namespace = "com.monstronadieta.monstro_na_dieta"
     compileSdk = flutter.compileSdkVersion
@@ -17,6 +28,21 @@ android {
     }
 
     defaultConfig {
+        applicationIdSuffix = when (ambiente) {
+            "dev" -> ".dev"
+            "hml" -> ".hml"
+            else -> null
+        }
+        manifestPlaceholders["nome"] = when (ambiente) {
+            "dev" -> "Monstro DEV"
+            "hml" -> "Monstro HML"
+            else -> "Monstro na Dieta"
+        }
+        manifestPlaceholders["icone"] = when (ambiente) {
+            "dev" -> "@mipmap/ic_launcher_dev"
+            "hml" -> "@mipmap/ic_launcher_hml"
+            else -> "@mipmap/ic_launcher"
+        }
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.monstronadieta.monstro_na_dieta"
         // You can update the following values to match your application needs.

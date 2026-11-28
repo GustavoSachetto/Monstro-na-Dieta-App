@@ -1,6 +1,7 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/responsivo.dart';
 import '../../features/alimentos/presentation/alimentos_page.dart';
 import '../../features/assistente/presentation/assistente_page.dart';
 import '../../features/dieta/presentation/configuracoes_page.dart';
@@ -149,6 +150,14 @@ class _ShellState extends State<Shell> {
           _navegador = GlobalKey<NavigatorState>();
         }
         final emSubtela = _navegador.currentState?.canPop() ?? false;
+        final larga = telaLarga(context);
+        final menu = BarraMenu(
+          emPe: larga,
+          marcar: (i, item) => AlvoDoGuia('menu_$i', child: item),
+          itens: _itens,
+          indice: aba,
+          onTap: _ir,
+        );
         final tela = PopScope(
           canPop: false,
           onPopInvokedWithResult: (saiu, _) async {
@@ -161,40 +170,60 @@ class _ShellState extends State<Shell> {
             }
           },
           child: Scaffold(
-            body: Stack(
+            body: Row(
               children: [
-                HeroControllerScope.none(
-                  child: Navigator(
-                    key: _navegador,
-                    observers: [_Observador(_observador.mudou)],
-                    onGenerateRoute: (_) {
-                      final pagina = aba == 4
-                          ? ConfiguracoesPage(conta: _contaNoTutorial)
-                          : _paginas[aba];
-                      return MaterialPageRoute<void>(builder: (_) => pagina);
-                    },
+                if (larga) menu,
+                Expanded(
+                  child: Stack(
+                    children: [
+                      HeroControllerScope.none(
+                        child: Navigator(
+                          key: _navegador,
+                          observers: [_Observador(_observador.mudou)],
+                          onGenerateRoute: (_) {
+                            final pagina = aba == 4
+                                ? ConfiguracoesPage(conta: _contaNoTutorial)
+                                : _paginas[aba];
+                            return MaterialPageRoute<void>(
+                              builder: (_) => pagina,
+                            );
+                          },
+                        ),
+                      ),
+                      // em tela larga o chat abre ao lado, sem esconder a aba
+                      if (assistente.aberto)
+                        larga
+                            ? const Positioned(
+                                top: 0,
+                                bottom: 0,
+                                right: 0,
+                                width: 400,
+                                child: Material(
+                                  elevation: 12,
+                                  child: AssistentePage(),
+                                ),
+                              )
+                            : const Positioned.fill(child: AssistentePage()),
+                      // o Tonhão não cobre os botões de salvar
+                      if (!assistente.aberto && !emSubtela)
+                        Positioned(
+                          right: 16,
+                          bottom:
+                              14 +
+                              (larga
+                                  ? MediaQuery.paddingOf(context).bottom
+                                  : 0),
+                          child: AlvoDoGuia(
+                            'tonhao',
+                            child: _botaoDoTonhao(context, semInternet),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                if (assistente.aberto)
-                  const Positioned.fill(child: AssistentePage()),
-                // o Tonhão não cobre os botões de salvar
-                if (!assistente.aberto && !emSubtela)
-                  Positioned(
-                    right: 16,
-                    bottom: 14,
-                    child: AlvoDoGuia(
-                      'tonhao',
-                      child: _botaoDoTonhao(context, semInternet),
-                    ),
-                  ),
               ],
             ),
-            bottomNavigationBar: BarraMenu(
-              marcar: (i, item) => AlvoDoGuia('menu_$i', child: item),
-              itens: _itens,
-              indice: aba,
-              onTap: _ir,
-            ),
+            bottomNavigationBar: larga ? null : menu,
           ),
         );
         final guia = Deps.of(context).tutorial;

@@ -5,9 +5,9 @@
     <!-- refaz os lembretes depois de reiniciar o aparelho -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
-        android:label="Monstro na Dieta"
+        android:label="${nome}"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="${icone}">
         <activity
             android:name=".MainActivity"
             android:exported="true"

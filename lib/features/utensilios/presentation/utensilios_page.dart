@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/responsivo.dart';
 import '../../../core/captura/captura_page.dart';
 import '../../../core/captura/roteiros.dart';
 import '../../../core/di/injector.dart';
@@ -50,6 +51,7 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
             .where((u) => Busca.combina(u.nome, termo))
             .toList();
         return Tela(
+          larga: true,
           children: [
             const Titulo('Utensílios'),
             Alternador<TipoUtensilio>(
@@ -88,28 +90,32 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
             ),
             const SizedBox(height: 10),
             if (itens.isEmpty) const Vazio('Nada encontrado.'),
-            for (final u in itens)
-              ItemLista(
-                key: ValueKey(u.id),
-                titulo: u.nome,
-                subtitulo: u.comprimento <= 0
-                    ? 'Sem medidas'
-                    : '${numero(u.comprimento)} × ${numero(u.largura)} × ${numero(u.altura)} cm',
-                valor: numero(u.capacidadeMl),
-                unidadeValor: 'ml',
-                imagens: imagensDe(u.fotos, u.nome),
-                reserva: Icone(
-                  colher ? 'colher' : 'recipiente',
-                  cor: Cores.verde,
-                ),
-                detalhe: '${numero(u.capacidadeMl)} g de água',
-                onEditar: () => abrirFolha<void>(
-                  context,
-                  colher ? 'Editar colher' : 'Editar recipiente',
-                  (_) => NovoUtensilioPage.editar(u),
-                ),
-                onExcluir: () => c.excluir(u.id!),
-              ),
+            Grade(
+              children: [
+                for (final u in itens)
+                  ItemLista(
+                    key: ValueKey(u.id),
+                    titulo: u.nome,
+                    subtitulo: u.comprimento <= 0
+                        ? 'Sem medidas'
+                        : '${numero(u.comprimento)} × ${numero(u.largura)} × ${numero(u.altura)} cm',
+                    valor: numero(u.capacidadeMl),
+                    unidadeValor: 'ml',
+                    imagens: imagensDe(u.fotos, u.nome),
+                    reserva: Icone(
+                      colher ? 'colher' : 'recipiente',
+                      cor: Cores.verde,
+                    ),
+                    detalhe: '${numero(u.capacidadeMl)} g de água',
+                    onEditar: () => abrirFolha<void>(
+                      context,
+                      colher ? 'Editar colher' : 'Editar recipiente',
+                      (_) => NovoUtensilioPage.editar(u),
+                    ),
+                    onExcluir: () => c.excluir(u.id!),
+                  ),
+              ],
+            ),
           ],
         );
       },
