@@ -138,19 +138,12 @@ class _TreinoPageState extends State<TreinoPage> {
       Cartao(
         child: Column(
           children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Exercícios de hoje',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                Text(
-                  '$feitos de ${visiveis.length} concluídos',
-                  style: estiloSub,
-                ),
-              ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                '$feitos de ${visiveis.length} concluídos',
+                style: estiloSub,
+              ),
             ),
             const SizedBox(height: 8),
             LinearProgressIndicator(
