@@ -1,0 +1,205 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:monstro_na_dieta/app.dart';
+import 'package:monstro_na_dieta/core/widgets/barra_menu.dart';
+
+import 'apoio.dart';
+import 'modelo_falso.dart';
+
+/// Abre cada tela num celular de 360 px; qualquer estouro de layout falha o teste.
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final fonte = FontLoader('PlusJakartaSans');
+    for (final peso in [400, 500, 600, 700, 800]) {
+      fonte.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$peso.ttf'));
+    }
+    await fonte.load();
+  });
+
+  testWidgets('abre em Refeições e percorre as telas', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final modelo = ModeloFalso();
+    final (db, app) = (await tester.runAsync(() => abrirApp(modelo: modelo)))!;
+    addTearDown(() => tester.runAsync(db.close));
+
+    Future<void> assentar() async {
+      // o SQLite responde fora do relógio simulado
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    Future<void> aba(String nome) async {
+      await tester.tap(
+        find.descendant(of: find.byType(BarraMenu), matching: find.text(nome)),
+      );
+      await assentar();
+    }
+
+    Future<void> rolarAte(Finder alvo) async {
+      await tester.scrollUntilVisible(
+        alvo,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await assentar();
+    }
+
+    Future<void> rolarTudo() async {
+      for (var i = 0; i < 8; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    await tester.pumpWidget(MonstroApp(injector: app));
+    await assentar();
+
+    // começa no login, que valida antes de entrar
+    await tester.tap(find.text('Entrar'));
+    await tester.pump();
+    expect(find.text('Informe um e-mail válido.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('email')), 'eu@exemplo.com');
+    await tester.enterText(find.byKey(const Key('senha')), '1234');
+    // o olho mostra e esconde a senha
+    await tester.tap(find.byTooltip('Mostrar senha'));
+    await tester.pump();
+    expect(find.byTooltip('Ocultar senha'), findsOneWidget);
+    await tester.tap(find.text('Entrar'));
+    await assentar();
+    expect(find.text('Meta do dia'), findsOneWidget);
+    await tester.tap(find.text('Detalhes '));
+    await assentar();
+    expect(find.text('Proteína'), findsOneWidget);
+
+    // concluir atualiza a meta na hora
+    expect(find.text('0%'), findsOneWidget);
+    await tester.tap(find.text('Concluir').first);
+    await assentar();
+    expect(find.text('0%'), findsNothing);
+
+    await tester.tap(find.text('Editar'));
+    await assentar();
+    expect(find.text('Adicionar alimento'), findsWidgets);
+    await rolarTudo();
+    await rolarAte(find.text('Nova refeição'));
+
+    await aba('Treino');
+    expect(find.text('Treino A'), findsOneWidget);
+    expect(find.text('Treino C'), findsOneWidget);
+    expect(find.text('Supino reto'), findsOneWidget);
+    await tester.tap(find.text('Máquinas'));
+    await assentar();
+    expect(find.text('Fotografar máquina'), findsOneWidget);
+    await rolarTudo();
+
+    await aba('Utensílios');
+    expect(find.text('Marmita de vidro'), findsOneWidget);
+    await tester.tap(find.text('Colheres'));
+    await assentar();
+    expect(find.text('Colher de sopa'), findsOneWidget);
+
+    await aba('Alimentos');
+    expect(find.text('Arroz cozido'), findsOneWidget);
+    await tester.tap(find.text('Arroz cozido'));
+    await assentar();
+    expect(find.text('Excluir'), findsOneWidget);
+
+    await aba('Config');
+    expect(find.text('Treinei malucão'), findsOneWidget);
+    expect(find.text('Nome'), findsNothing);
+    await rolarAte(find.text('Referência diária'));
+    // trocar o objetivo atualiza as calorias na hora
+    await rolarAte(find.text('Calorias por dia'));
+    expect(find.text('2020 kcal'), findsOneWidget);
+    await tester.ensureVisible(find.text('Ganho de massa'));
+    await tester.pump();
+    await tester.tap(find.text('Ganho de massa'));
+    await assentar();
+    expect(find.text('2020 kcal'), findsNothing);
+    await rolarTudo();
+
+    // os dados do usuário ficam no lado "Conta"
+    await aba('Config');
+    await tester.tap(find.text('Conta'));
+    await assentar();
+    expect(find.text('Treinei malucão'), findsNothing);
+    expect(find.text('Nome'), findsOneWidget);
+    // a data abre em um painel, com o nome do mês inteiro
+    final campoData = find.textContaining(
+      RegExp(r'^[0-9]+ de [a-zç]+ de [0-9]{4}$'),
+    );
+    await tester.ensureVisible(campoData);
+    await tester.pump();
+    await tester.tap(campoData);
+    await assentar();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Fev'), findsOneWidget);
+    await tester.tap(find.byTooltip('Fechar'));
+    await assentar();
+
+    await rolarAte(find.text('Alterar senha'));
+    await rolarTudo();
+
+    await aba('Refeições');
+    await tester.tap(find.bySemanticsLabel('Falar com o Tonhão'));
+    await assentar();
+    expect(find.text('Tonhão'), findsOneWidget);
+
+    // o agente (modelo de mentira) propõe, e aplicar muda o app
+    modelo.roteiro([
+      ('registrar_treino_calorias', {'kcal': 500}),
+    ], 'Confirma aí.');
+    await tester.enterText(find.byType(TextField).last, 'treinei 500');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Enviar'));
+    await assentar();
+    await assentar();
+    expect(find.text('Registrar treino'), findsOneWidget);
+    await tester.tap(find.text('Aplicar'));
+    await assentar();
+    await assentar();
+    expect(find.text('Aplicado'), findsOneWidget);
+    await tester.tap(find.text('Ver detalhes'));
+    await assentar();
+    expect(find.text('1. Registrar treino'), findsOneWidget);
+    await tester.tap(find.byTooltip('Fechar'));
+    await assentar();
+    expect(find.text('Voltar atrás'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+
+    // sair volta ao login; o botão do Google (simulado) entra de novo
+    await tester.tap(find.text('Voltar'));
+    await assentar();
+    await aba('Config');
+    await tester.tap(find.text('Conta'));
+    await assentar();
+    await rolarAte(find.text('Sair da conta'));
+    await tester.ensureVisible(find.text('Sair da conta'));
+    await tester.pump();
+    await tester.tap(find.text('Sair da conta'));
+    await assentar();
+    // pede confirmação; cancelar mantém a conta aberta
+    await tester.tap(find.text('Cancelar'));
+    await assentar();
+    expect(find.text('Continuar com o Google'), findsNothing);
+    await tester.tap(find.text('Sair da conta'));
+    await assentar();
+    await tester.tap(find.text('Sim, sair'));
+    await assentar();
+    expect(find.text('Continuar com o Google'), findsOneWidget);
+    await tester.tap(find.text('Continuar com o Google'));
+    await tester.pump(const Duration(seconds: 1));
+    await assentar();
+    await assentar();
+    expect(find.text('Meta do dia · +500 kcal de treino'), findsOneWidget);
+  });
+}

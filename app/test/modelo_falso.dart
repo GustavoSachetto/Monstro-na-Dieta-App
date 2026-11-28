@@ -1,0 +1,36 @@
+import 'package:monstro_na_dieta/features/assistente/data/modelo_gemini.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/modelo_ia.dart';
+
+/// Modelo de mentira: devolve as respostas na ordem e guarda o que recebeu.
+class ModeloFalso extends ModeloGemini {
+  ModeloFalso() : super(chave: 'teste');
+
+  final respostas = <RespostaModelo>[];
+  final entradas = <List<Passo>>[];
+
+  /// Ferramenta a chamar, seguida da fala final.
+  void roteiro(List<(String, Map<String, Object?>)> chamadas, String fala) {
+    respostas.addAll([
+      RespostaModelo(
+        passos: const [],
+        chamadas: [
+          for (final (i, (nome, args)) in chamadas.indexed)
+            ChamadaFerramenta(id: 'c$i', nome: nome, argumentos: args),
+        ],
+      ),
+      RespostaModelo(passos: const [], texto: fala),
+    ]);
+  }
+
+  @override
+  Future<RespostaModelo> gerar({
+    required String instrucao,
+    required List<Passo> entrada,
+    required List<Map<String, Object?>> ferramentas,
+  }) async {
+    entradas.add([...entrada]);
+    return respostas.isEmpty
+        ? const RespostaModelo(passos: [], texto: 'Bora!')
+        : respostas.removeAt(0);
+  }
+}

@@ -1,0 +1,37 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'core/di/injector.dart';
+import 'core/routes/shell.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/login_page.dart';
+
+class MonstroApp extends StatelessWidget {
+  const MonstroApp({super.key, required this.injector});
+
+  final Injector injector;
+
+  @override
+  Widget build(BuildContext context) => Deps(
+    injector: injector,
+    child: MaterialApp(
+      title: 'Monstro na Dieta',
+      debugShowCheckedModeBanner: false,
+      theme: temaDoApp(),
+      // no computador e na web, a largura fica como a de um celular
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFEEF1F0),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: child,
+          ),
+        ),
+      ),
+      home: ListenableBuilder(
+        listenable: injector.auth,
+        builder: (_, _) =>
+            injector.auth.logado ? const Shell() : const LoginPage(),
+      ),
+    ),
+  );
+}

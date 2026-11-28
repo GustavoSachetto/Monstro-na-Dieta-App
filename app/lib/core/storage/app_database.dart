@@ -1,0 +1,49 @@
+import 'package:sqflite_common/sqlite_api.dart';
+
+import '../domain/usuario_local.dart';
+import 'divisao_inicial.dart';
+import 'schema.dart';
+import 'seed.dart';
+
+export 'database_factory_io.dart'
+    if (dart.library.js_interop) 'database_factory_web.dart';
+
+Future<Database> abrirBanco(DatabaseFactory fabrica, String caminho) {
+  return fabrica.openDatabase(
+    caminho,
+    options: OpenDatabaseOptions(
+      version: 6,
+      onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+      onCreate: (db, versao) async {
+        for (final sql in criarTabelas) {
+          await db.execute(sql);
+        }
+        await semear(db);
+      },
+      // versão 2: bancos já criados ganham o treino dividido em A, B e C
+      onUpgrade: (db, antiga, nova) async {
+        if (antiga < 2) await dividirExercicios(db, usuarioLocal);
+        // versão 3: login
+        if (antiga < 3) await db.execute(criarSessao);
+        // versão 4: foto no chat
+        if (antiga < 4) {
+          await db.execute('ALTER TABLE mensagem_chat ADD COLUMN foto BLOB');
+        }
+        // versão 5: várias fotos por mensagem (a coluna antiga fica sem uso)
+        if (antiga < 5) {
+          await db.execute(criarMensagemFoto);
+          await db.execute(
+            'INSERT INTO mensagem_foto (mensagem_id, dados) '
+            'SELECT id, foto FROM mensagem_chat WHERE foto IS NOT NULL',
+          );
+        }
+        // versão 6: desfazer propostas
+        if (antiga < 6) {
+          await db.execute(
+            'ALTER TABLE acao_proposta ADD COLUMN desfazer TEXT',
+          );
+        }
+      },
+    ),
+  );
+}
