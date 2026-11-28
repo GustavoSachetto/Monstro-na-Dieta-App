@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# sessoes temporarias do compilador Kotlin
+/.kotlin/
