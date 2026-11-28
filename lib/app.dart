@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/di/injector.dart';
 import 'core/routes/shell.dart';
 import 'core/theme/app_theme.dart';
+import 'features/abertura/presentation/splash_page.dart';
 import 'features/auth/presentation/login_page.dart';
 
 class MonstroApp extends StatelessWidget {
@@ -27,10 +28,15 @@ class MonstroApp extends StatelessWidget {
           ),
         ),
       ),
-      home: ListenableBuilder(
-        listenable: injector.auth,
-        builder: (_, _) =>
-            injector.auth.logado ? const Shell() : const LoginPage(),
+      // confere o aparelho antes do login ou do app
+      home: SplashPage(
+        verificador: injector.verificador,
+        onEntrarOffline: () => injector.semInternet = true,
+        child: ListenableBuilder(
+          listenable: injector.auth,
+          builder: (_, _) =>
+              injector.auth.logado ? const Shell() : const LoginPage(),
+        ),
       ),
     ),
   );

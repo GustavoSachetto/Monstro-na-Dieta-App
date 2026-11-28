@@ -49,9 +49,5 @@ class AuthRepositorySimulado implements AuthRepository {
   }
 
   @override
-  Future<void> atualizarEmail(String email) =>
-      _db.update('sessao', {'email': email.trim()});
-
-  @override
   Future<void> sair() => _db.delete('sessao');
 }

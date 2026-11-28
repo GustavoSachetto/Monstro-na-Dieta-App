@@ -110,3 +110,28 @@ Seguem ao Gemini no máximo 6 mensagens na íntegra. O que passa disso é resumi
 ## Áudio e suporte
 
 No chat, segurar o microfone grava e soltar envia; arrastar até o cadeado trava, e então dá para pausar e continuar (limite de 10 minutos). O áudio fica no SQLite e pode ser ouvido, mas ainda não é enviado ao Gemini. A tela "Dúvidas ou sugestões" (Config → Conta) é uma conversa **simulada**: não há servidor, nada sai do aparelho.
+
+## Quantidades
+
+As porções são calculadas pela meta. Tocando num alimento da refeição dá para fixar outra quantidade (os demais se ajustam) ou voltar ao automático.
+No modo Editar, as setas de cada refeição mudam a ordem delas.
+
+Em Alimentos e Utensílios, abrir um item mostra **Editar** e **Excluir**. A edição abre em um painel e mantém as fotos; mudar a unidade de um alimento devolve as quantidades dele ao automático.
+
+## Lembretes
+
+Cada refeição vira uma notificação diária, distribuída entre 8h e 20h (rotina de 8h às 21h; ver `features/notificacoes/domain/lembretes.dart`). A agenda se refaz quando as refeições mudam e é cancelada ao sair da conta. Só Android e iOS.
+
+## Abertura
+
+Antes de entrar, o app exige internet, 200 MB livres e 2 GB de RAM (limites em `features/abertura/domain/condicoes_aparelho.dart`). RAM e espaço só são medidos no Android e no iOS.
+
+Se só faltar a internet, há **Entrar offline**: o Tonhão fica cinza e indisponível, os cadastros são formulários sem foto e "Comi fora" some. Vale até fechar o app.
+
+Em todo cadastro por foto há **Cadastrar sem foto**, que abre o formulário direto.
+
+O login tem **Criar conta** e **Esqueci a senha**, também simulados: a conta é a única do aparelho e nenhum e-mail é enviado.
+
+## Guia do primeiro acesso
+
+No primeiro login o Tonhão explica o app em 6 passos (textos em `features/tutorial/domain/passos.dart`), com Pular e Próximo, e setas no que está sendo explicado. Em Config → Conta, **Rever tutorial** mostra de novo. Depois de concluir ou pular, não aparece mais.

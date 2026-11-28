@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/datas.dart';
 import '../../../core/utils/texto.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../tutorial/presentation/alvo_do_guia.dart';
 import '../../../core/widgets/icone.dart';
 import '../../auth/presentation/conta_card.dart';
 import 'calendarios.dart';
@@ -13,7 +14,10 @@ import 'referencia_card.dart';
 import 'treinei_card.dart';
 
 class ConfiguracoesPage extends StatefulWidget {
-  const ConfiguracoesPage({super.key});
+  const ConfiguracoesPage({super.key, this.conta = false});
+
+  /// Abre no lado "Conta".
+  final bool conta;
 
   @override
   State<ConfiguracoesPage> createState() => _ConfiguracoesPageState();
@@ -24,7 +28,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
   var _pronto = false;
 
   /// Lado do alternador: dieta ou dados do usuário.
-  var vendoConta = false;
+  late bool vendoConta = widget.conta;
 
   @override
   void didChangeDependencies() {
@@ -66,6 +70,8 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
         children: [
           const Titulo('Configurações'),
           Alternador<bool>(
+            marcar: (conta, opcao) =>
+                AlvoDoGuia(conta ? 'conta' : 'dieta', child: opcao),
             valor: vendoConta,
             opcoes: const [
               OpcaoAlternador(false, 'Dieta', icone: 'dieta'),

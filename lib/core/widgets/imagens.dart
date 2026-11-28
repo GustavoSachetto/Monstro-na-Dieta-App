@@ -21,6 +21,14 @@ class Imagem {
 }
 
 const _exemplos = {
+  'pao_frances',
+  'pao_de_forma',
+  'leite_integral',
+  'feijao_carioca',
+  'pasta_de_amendoim',
+  'macarrao_cozido',
+  'molho_de_tomate',
+  'whey_protein',
   'arroz_cozido',
   'aveia',
   'azeite',
@@ -47,6 +55,10 @@ const _exemplos = {
   'tigela',
 };
 const _maquinas = {
+  'cadeira_adutora',
+  'cadeira_abdutora',
+  'cadeira_flexora',
+  'panturrilha_sentada',
   'abdominal_maquina',
   'agachamento',
   'banco_scott',
@@ -64,13 +76,24 @@ const _maquinas = {
 };
 
 /// Fotos do item; sem nenhuma, o desenho de exemplo com o mesmo nome.
+/// Nomes que usam o desenho de um alimento parecido.
+const _parecidos = {
+  'puxador_frente': 'puxada_na_frente',
+  'leg_press_45': 'leg_press',
+  'ovo_inteiro': 'ovo_cozido',
+  'arroz_branco_cozido': 'arroz_cozido',
+  'file_de_frango_grelhado': 'peito_de_frango',
+  'azeite_de_oliva': 'azeite',
+  'aveia_em_flocos': 'aveia',
+};
+
 List<Imagem> imagensDe(List<Foto> fotos, String nome, {bool maquina = false}) {
   final gravadas = [
     for (final f in fotos)
       if (f.dados != null) Imagem.bytes(f.dados!),
   ];
   if (gravadas.isNotEmpty) return gravadas;
-  final s = slug(nome);
+  final s = _parecidos[slug(nome)] ?? slug(nome);
   if (maquina && _maquinas.contains(s)) {
     return [Imagem.asset('assets/images/maquinas/$s.svg')];
   }

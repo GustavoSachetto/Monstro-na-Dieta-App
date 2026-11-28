@@ -2,59 +2,60 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import '../../features/assistente/domain/prompts.dart';
 import '../utils/datas.dart';
-import 'divisao_inicial.dart';
 
-/// Dados de exemplo da POC, gravados só quando o banco é criado.
+/// Dados iniciais, gravados só quando o banco é criado.
 Future<void> semear(DatabaseExecutor db) async {
   final agora = DateTime.now();
   final hoje = chaveDia(agora);
 
   final usuario = await db.insert('usuario', {
-    'nome': 'Gustavo',
+    'nome': 'Gustavo Sachetto da Cruz',
     'sexo': 'M',
     'data_nascimento': chaveDia(
-      DateTime(agora.year - 30, agora.month, agora.day),
+      DateTime(agora.year - 20, agora.month, agora.day),
     ),
     'criado_em': agora.toIso8601String(),
   });
   await db.insert('avaliacao', {
     'usuario_id': usuario,
-    'data': hoje,
-    'altura_cm': 175,
-    'peso_kg': 82,
+    'data': '2026-11-27',
+    'altura_cm': 173,
+    'peso_kg': 62,
   });
   await db.insert('meta_dieta', {
     'usuario_id': usuario,
     'vigente_desde': hoje,
-    'objetivo': 'custom',
-    'biotipo': 'meso',
-    'peso_objetivo_kg': 76,
-    'proteina_g_kg': 1.83,
-    'carbo_g_kg': 2.68,
-    'gordura_g_kg': 0.73,
-    'proteina_g': 150,
-    'carbo_g': 220,
-    'gordura_g': 60,
-    'kcal': 2020,
+    'objetivo': 'massa',
+    'biotipo': 'ecto',
+    'peso_objetivo_kg': 65,
+    'proteina_g_kg': 2,
+    'carbo_g_kg': 6,
+    'gordura_g_kg': 1,
+    'proteina_g': 124,
+    'carbo_g': 372,
+    'gordura_g': 62,
+    'kcal': 2542,
   });
 
-  // nome, quantidade, unidade, carbo, gordura, proteína, kcal, [comprimento, largura, altura]
+  // nome, porção de referência, unidade, carbo, gordura, proteína, kcal,
+  // [comprimento, largura, altura] da porção, para a conta em colheres
   const alimentos =
       <(String, double, String, double, double, double, double, List<double>?)>[
-        ('Arroz cozido', 100, 'g', 28, 0.3, 2.7, 128, [8, 6, 2.5]),
-        ('Feijão cozido', 100, 'g', 14, 0.5, 4.8, 76, [7, 6, 2.5]),
-        ('Peito de frango', 100, 'g', 0, 3.6, 31, 163, [10, 7, 1.5]),
-        ('Ovo cozido', 1, 'unidade', 0.6, 5.3, 6.3, 78, null),
-        ('Pão integral', 1, 'unidade', 12, 1, 3, 70, null),
-        ('Banana', 1, 'unidade', 23, 0.3, 1.1, 90, null),
-        ('Aveia', 30, 'g', 17, 2.2, 4.3, 118, [6, 6, 2]),
-        ('Leite desnatado', 200, 'ml', 10, 0.2, 6.8, 70, [6, 6, 5.6]),
-        ('Brócolis', 100, 'g', 7, 0.4, 2.4, 35, [10, 8, 4]),
-        ('Azeite', 10, 'ml', 0, 9, 0, 81, [3, 3, 1.1]),
-        ('Batata-doce cozida', 100, 'g', 18.4, 0.1, 0.6, 77, null),
-        ('Maçã', 1, 'unidade', 19, 0.2, 0.4, 72, null),
-        ('Iogurte natural', 170, 'g', 8, 5, 7, 105, null),
-        ('Patinho moído', 100, 'g', 0, 7, 36, 219, null),
+        ('Pão Francês', 2, 'unidade', 58, 3, 9, 298, null),
+        ('Ovo Inteiro', 3, 'unidade', 1.5, 15, 18, 215, null),
+        ('Leite Integral', 200, 'ml', 10, 6, 6, 118, [6, 6, 5.6]),
+        ('Banana', 1, 'unidade', 23, 0.3, 1, 90, null),
+        ('Arroz Branco Cozido', 250, 'g', 70, 0.5, 6, 320, [8, 6, 6.25]),
+        ('Feijão Carioca', 100, 'g', 14, 1, 5, 76, [7, 6, 2.5]),
+        ('Filé de Frango Grelhado', 120, 'g', 0, 3, 38, 190, [10, 7, 1.8]),
+        ('Azeite de Oliva', 13, 'ml', 0, 12, 0, 108, [3, 3, 1.45]),
+        ('Aveia em flocos', 40, 'g', 23, 3, 6, 140, [6, 6, 2.67]),
+        ('Pasta de Amendoim', 30, 'g', 5, 14, 8, 178, null),
+        ('Macarrão Cozido', 250, 'g', 75, 1.5, 9, 350, null),
+        ('Patinho Moído', 100, 'g', 0, 4.5, 22, 133, null),
+        ('Molho de Tomate', 30, 'g', 3, 0, 0.5, 15, null),
+        ('Whey protein', 30, 'g', 15, 0, 10, 118, null),
+        ('Pão de forma', 50, 'g', 36, 5, 15, 124, null),
       ];
   final ids = <String, int>{};
   for (final (nome, qtd, un, c, g, p, k, dim) in alimentos) {
@@ -97,25 +98,44 @@ Future<void> semear(DatabaseExecutor db) async {
     });
   }
 
-  const refeicoes = <(String, int, List<String>)>[
+  // percentual da meta e, por alimento, a quantidade que o usuário come
+  const refeicoes = <(String, int, Map<String, double>)>[
     (
       'Café da manhã',
-      25,
-      ['Ovo cozido', 'Pão integral', 'Banana', 'Leite desnatado'],
+      26,
+      {'Pão Francês': 2, 'Ovo Inteiro': 3, 'Leite Integral': 200, 'Banana': 1},
     ),
     (
       'Almoço',
-      35,
-      [
-        'Arroz cozido',
-        'Feijão cozido',
-        'Peito de frango',
-        'Brócolis',
-        'Azeite',
-      ],
+      25,
+      {
+        'Arroz Branco Cozido': 250,
+        'Feijão Carioca': 100,
+        'Filé de Frango Grelhado': 120,
+        'Azeite de Oliva': 13,
+      },
     ),
-    ('Lanche', 10, ['Aveia', 'Banana', 'Leite desnatado']),
-    ('Jantar', 30, ['Arroz cozido', 'Peito de frango', 'Brócolis', 'Azeite']),
+    (
+      'Lanche',
+      22,
+      {
+        'Leite Integral': 300,
+        'Banana': 1,
+        'Aveia em flocos': 40,
+        'Pasta de Amendoim': 30,
+      },
+    ),
+    (
+      'Jantar',
+      27,
+      {
+        'Macarrão Cozido': 250,
+        'Patinho Moído': 100,
+        'Molho de Tomate': 30,
+        'Whey protein': 30,
+        'Pão de forma': 50,
+      },
+    ),
   ];
   final idsRefeicoes = <int>[];
   for (final (i, (nome, pct, itens)) in refeicoes.indexed) {
@@ -126,10 +146,11 @@ Future<void> semear(DatabaseExecutor db) async {
       'ordem': i,
     });
     idsRefeicoes.add(id);
-    for (final item in itens) {
+    for (final MapEntry(key: item, value: qtd) in itens.entries) {
       await db.insert('refeicao_alimento', {
         'refeicao_id': id,
         'alimento_id': ids[item],
+        'quantidade': qtd,
       });
     }
   }
@@ -146,72 +167,111 @@ Future<void> semear(DatabaseExecutor db) async {
   ]) {
     grupos[nome] = await db.insert('grupo_muscular', {'nome': nome});
   }
+  // máquina, grupo e os exercícios do treino feitos nela
   const maquinas = [
-    ('Supino reto', 'Peito'),
-    ('Peck deck', 'Peito'),
-    ('Tríceps na polia', 'Tríceps'),
-    ('Puxada na frente', 'Costas'),
-    ('Remada baixa', 'Costas'),
-    ('Rosca direta', 'Bíceps'),
-    ('Leg press', 'Pernas'),
-    ('Abdominal máquina', 'Abdômen'),
+    ('Peck deck', 'Peito', ['Peck deck (crucifixo)']),
+    (
+      'Tríceps na polia',
+      'Tríceps',
+      ['Tríceps corda', 'Tríceps pulley barra (pronada)'],
+    ),
+    (
+      'Puxador frente',
+      'Costas',
+      ['Puxador frente aberto', 'Puxador frente fechado'],
+    ),
+    ('Remada baixa', 'Costas', ['Remada baixa com triângulo']),
+    ('Leg press 45°', 'Pernas', ['Leg press 45°']),
+    ('Cadeira extensora', 'Pernas', ['Cadeira extensora']),
+    ('Cadeira adutora', 'Pernas', ['Cadeira adutora (fechar)']),
+    ('Cadeira abdutora', 'Pernas', ['Cadeira abdutora (abrir)']),
+    ('Cadeira flexora', 'Pernas', ['Cadeira flexora']),
+    ('Mesa flexora', 'Pernas', ['Mesa flexora']),
+    ('Panturrilha sentada', 'Pernas', ['Panturrilha sentada (máquina)']),
   ];
-  for (final (nome, grupo) in maquinas) {
-    await db.insert('maquina', {
+  final maquinaDe = <String, int>{};
+  for (final (nome, grupo, feitos) in maquinas) {
+    final id = await db.insert('maquina', {
       'usuario_id': usuario,
       'grupo_muscular_id': grupos[grupo],
       'nome': nome,
     });
-  }
-
-  // modelo configurado (ainda não aplicado)
-  final plano = await db.insert('plano_treino', {
-    'usuario_id': usuario,
-    'modelo': 'ABC',
-    'ativo': 0,
-    'criado_em': agora.toIso8601String(),
-  });
-  const modelo = {
-    'A': ['Peito', 'Ombro', 'Tríceps'],
-    'B': ['Costas', 'Bíceps'],
-    'C': ['Pernas', 'Abdômen'],
-  };
-  for (final (i, e) in modelo.entries.indexed) {
-    final treino = await db.insert('treino', {
-      'plano_treino_id': plano,
-      'letra': e.key,
-      'posicao_fila': i,
-    });
-    for (final g in e.value) {
-      await db.insert('treino_grupo', {
-        'treino_id': treino,
-        'grupo_muscular_id': grupos[g],
-      });
+    for (final exercicio in feitos) {
+      maquinaDe[exercicio] = id;
     }
   }
 
-  const exercicios = [
-    ('Supino reto', '3 x 12'),
-    ('Peck deck', '3 x 12'),
-    ('Tríceps na polia', '3 x 12'),
-    ('Puxada na frente', '3 x 12'),
-    ('Remada baixa', '3 x 12'),
-    ('Rosca direta', '3 x 12'),
-    ('Leg press', '4 x 12'),
-    ('Abdominal máquina', '3 x 20'),
-  ];
+  const modelo = {
+    'A': ['Peito', 'Ombro', 'Tríceps', 'Abdômen'],
+    'B': ['Pernas'],
+    'C': ['Costas', 'Bíceps'],
+  };
+  const exercicios = {
+    'A': [
+      'Supino inclinado com halteres',
+      'Peck deck (crucifixo)',
+      'Tríceps corda',
+      'Tríceps pulley barra (pronada)',
+      'Elevação lateral halteres',
+      'Elevação frontal com halter alternada',
+      'Abdominal remador (militar)',
+    ],
+    'B': [
+      'Leg press 45°',
+      'Cadeira extensora',
+      'Cadeira adutora (fechar)',
+      'Cadeira abdutora (abrir)',
+      'Cadeira flexora',
+      'Mesa flexora',
+      'Panturrilha sentada (máquina)',
+    ],
+    'C': [
+      'Puxador frente aberto',
+      'Puxador frente fechado',
+      'Remada baixa com triângulo',
+      'Rosca alternada',
+      'Rosca direta com halteres',
+      'Rosca concentrada',
+      'Prancha',
+    ],
+  };
+
+  // o treino em uso (ativo) e o mesmo modelo para ajustar depois
   final idsExercicios = <int>[];
-  for (final (i, (nome, rep)) in exercicios.indexed) {
-    idsExercicios.add(
-      await db.insert('exercicio', {
-        'usuario_id': usuario,
-        'nome': nome,
-        'repeticao': rep,
-        'ordem': i,
-      }),
-    );
+  for (final ativo in [1, 0]) {
+    final plano = await db.insert('plano_treino', {
+      'usuario_id': usuario,
+      'modelo': modelo.keys.join(),
+      'ativo': ativo,
+      'criado_em': agora.toIso8601String(),
+    });
+    for (final (i, e) in modelo.entries.indexed) {
+      final treino = await db.insert('treino', {
+        'plano_treino_id': plano,
+        'letra': e.key,
+        'posicao_fila': i,
+      });
+      for (final g in e.value) {
+        await db.insert('treino_grupo', {
+          'treino_id': treino,
+          'grupo_muscular_id': grupos[g],
+        });
+      }
+      if (ativo == 0) continue;
+      for (final nome in exercicios[e.key]!) {
+        idsExercicios.add(
+          await db.insert('exercicio', {
+            'usuario_id': usuario,
+            'treino_id': treino,
+            'maquina_id': maquinaDe[nome],
+            'nome': nome,
+            'repeticao': '4 x 12',
+            'ordem': idsExercicios.length,
+          }),
+        );
+      }
+    }
   }
-  await dividirExercicios(db, usuario);
 
   // dias anteriores de exemplo, para os calendários não começarem vazios
   const refeicoesFeitas = [4, 4, 3, 4, 4, 4, 0, 4, 2, 4, 4, 4];

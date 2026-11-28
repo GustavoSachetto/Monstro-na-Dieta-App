@@ -270,7 +270,11 @@ class Alternador<T> extends StatelessWidget {
     required this.valor,
     required this.onChanged,
     this.destacado = false,
+    this.marcar,
   });
+
+  /// Envolve cada opção, para o guia saber onde ela está.
+  final Widget Function(T valor, Widget opcao)? marcar;
 
   final List<OpcaoAlternador<T>> opcoes;
   final T? valor;
@@ -290,7 +294,10 @@ class Alternador<T> extends StatelessWidget {
     child: IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [for (final o in opcoes) Expanded(child: _botao(o))],
+        children: [
+          for (final o in opcoes)
+            Expanded(child: marcar?.call(o.valor, _botao(o)) ?? _botao(o)),
+        ],
       ),
     ),
   );

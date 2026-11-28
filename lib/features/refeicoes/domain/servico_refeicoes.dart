@@ -125,11 +125,29 @@ class ServicoRefeicoes {
     await _repo.excluir(refeicaoId, redistribuir(restantes.toList(), 100));
   }
 
+  /// Sobe (-1) ou desce (+1) a refeição uma posição.
+  Future<void> mover(int refeicaoId, int passo) async {
+    final ids = [for (final r in await _repo.listar()) r.id!];
+    final de = ids.indexOf(refeicaoId);
+    final para = de + passo;
+    if (de < 0 || para < 0 || para >= ids.length) return;
+    ids
+      ..removeAt(de)
+      ..insert(para, refeicaoId);
+    await _repo.reordenar(ids);
+  }
+
   Future<void> adicionarAlimento(int refeicaoId, int alimentoId) =>
       _repo.adicionarAlimento(refeicaoId, alimentoId);
 
   Future<void> removerAlimento(int refeicaoId, int alimentoId) =>
       _repo.removerAlimento(refeicaoId, alimentoId);
+
+  Future<void> definirQuantidade(
+    int refeicaoId,
+    int alimentoId,
+    double? quantidade,
+  ) => _repo.definirQuantidade(refeicaoId, alimentoId, quantidade);
 
   Future<void> salvarTreino(int kcal) =>
       _repo.salvarKcalTreino(chaveHoje(), kcal);

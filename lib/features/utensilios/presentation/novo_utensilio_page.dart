@@ -14,9 +14,17 @@ import '../domain/utensilio.dart';
 
 /// Confere o que veio das fotos: peso da água e nome.
 class NovoUtensilioPage extends StatefulWidget {
-  const NovoUtensilioPage(this.tipo, this.fotos, {super.key});
+  const NovoUtensilioPage(this.tipo, this.fotos, {super.key}) : editando = null;
+
+  /// A mesma tela, preenchida, para mudar um utensílio que já existe.
+  NovoUtensilioPage.editar(Utensilio utensilio, {super.key})
+    : editando = utensilio,
+      tipo = utensilio.tipo,
+      fotos = const {};
+
   final TipoUtensilio tipo;
   final FotosCapturadas fotos;
+  final Utensilio? editando;
 
   @override
   State<NovoUtensilioPage> createState() => _NovoUtensilioPageState();
@@ -26,12 +34,31 @@ class _NovoUtensilioPageState extends State<NovoUtensilioPage> {
   final nome = TextEditingController();
   final agua = TextEditingController();
   (double, double, double)? medidas;
-  late final Timer _analise;
+
+  /// Medidas digitadas, quando não há fotos para medir.
+  final comprimento = TextEditingController();
+  final largura = TextEditingController();
+  final altura = TextEditingController();
+
+  bool get manual => widget.fotos.isEmpty;
+  Timer? _analise;
   String? erro;
 
   @override
   void initState() {
     super.initState();
+    final u = widget.editando;
+    if (u != null) {
+      nome.text = u.nome;
+      agua.text = numero(u.capacidadeMl, 2);
+      comprimento.text = numero(u.comprimento, 2);
+      largura.text = numero(u.largura, 2);
+      altura.text = numero(u.altura, 2);
+    }
+    if (manual) {
+      medidas = (0, 0, 0);
+      return;
+    }
     // "visão computacional" simulada
     _analise = Timer(const Duration(milliseconds: 1200), () {
       final sorte = Random();
@@ -49,19 +76,75 @@ class _NovoUtensilioPageState extends State<NovoUtensilioPage> {
 
   @override
   void dispose() {
-    _analise.cancel();
+    _analise?.cancel();
     nome.dispose();
     agua.dispose();
+    comprimento.dispose();
+    largura.dispose();
+    altura.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final imagens = [
-      for (final lista in widget.fotos.values)
-        for (final b in lista) Imagem.bytes(b),
-    ];
     final m = medidas;
+    final campos = <Widget>[
+      if (m == null)
+        const Vazio('IA analisando as fotos...')
+      else ...[
+        if (!manual)
+          Aviso(
+            'IA mediu: ${numero(m.$1)} × ${numero(m.$2)} × ${numero(m.$3)} cm (valores fictícios nesta POC). '
+            'Peso lido na balança: exemplo fixo, confira abaixo.',
+          ),
+        Campo(
+          manual ? 'Capacidade (ml)' : 'Peso da água na balança (g)',
+          controller: agua,
+          numerico: true,
+        ),
+        if (manual) ...[
+          Campo('Comprimento (cm)', controller: comprimento, numerico: true),
+          Campo('Largura (cm)', controller: largura, numerico: true),
+          Campo('Altura (cm)', controller: altura, numerico: true),
+        ],
+        Campo('Dê um nome', controller: nome, erro: erro),
+        Botao(
+          'Salvar',
+          onTap: () async {
+            final capacidade = lerNumero(agua.text) ?? 0;
+            if (nome.text.trim().isEmpty || capacidade <= 0) {
+              setState(() => erro = 'Informe o nome e a capacidade.');
+              return;
+            }
+            final navegador = Navigator.of(context);
+            await Deps.of(context).utensilios.salvar(
+              Utensilio(
+                id: widget.editando?.id,
+                usuarioId: usuarioLocal,
+                tipo: widget.tipo,
+                nome: nome.text.trim(),
+                comprimento: manual ? lerNumero(comprimento.text) ?? 0 : m.$1,
+                largura: manual ? lerNumero(largura.text) ?? 0 : m.$2,
+                altura: manual ? lerNumero(altura.text) ?? 0 : m.$3,
+                capacidadeMl: capacidade,
+                fotos: [
+                  for (final e in widget.fotos.entries)
+                    for (final b in e.value) Foto(finalidade: e.key, dados: b),
+                ],
+              ),
+            );
+            navegador.pop();
+          },
+        ),
+      ],
+    ];
+    // editando, é o conteúdo de um painel que já tem título e fechar
+    if (widget.editando != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: campos,
+      );
+    }
     return Scaffold(
       body: Tela(
         children: [
@@ -71,50 +154,12 @@ class _NovoUtensilioPageState extends State<NovoUtensilioPage> {
                 ? 'Nova colher'
                 : 'Novo recipiente',
           ),
-          Miniaturas(imagens),
+          Miniaturas([
+            for (final lista in widget.fotos.values)
+              for (final b in lista) Imagem.bytes(b),
+          ]),
           const SizedBox(height: 12),
-          if (m == null)
-            const Vazio('IA analisando as fotos...')
-          else ...[
-            Aviso(
-              'IA mediu: ${numero(m.$1)} × ${numero(m.$2)} × ${numero(m.$3)} cm (valores fictícios nesta POC). '
-              'Peso lido na balança: exemplo fixo, confira abaixo.',
-            ),
-            Campo(
-              'Peso da água na balança (g)',
-              controller: agua,
-              numerico: true,
-            ),
-            Campo('Dê um nome', controller: nome, erro: erro),
-            Botao(
-              'Salvar',
-              onTap: () async {
-                final capacidade = lerNumero(agua.text) ?? 0;
-                if (nome.text.trim().isEmpty || capacidade <= 0) {
-                  setState(() => erro = 'Informe o nome e o peso da água.');
-                  return;
-                }
-                final navegador = Navigator.of(context);
-                await Deps.of(context).utensilios.salvar(
-                  Utensilio(
-                    usuarioId: usuarioLocal,
-                    tipo: widget.tipo,
-                    nome: nome.text.trim(),
-                    comprimento: m.$1,
-                    largura: m.$2,
-                    altura: m.$3,
-                    capacidadeMl: capacidade,
-                    fotos: [
-                      for (final e in widget.fotos.entries)
-                        for (final b in e.value)
-                          Foto(finalidade: e.key, dados: b),
-                    ],
-                  ),
-                );
-                navegador.pop();
-              },
-            ),
-          ],
+          ...campos,
         ],
       ),
     );

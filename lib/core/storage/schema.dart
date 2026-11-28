@@ -18,6 +18,10 @@ const criarMensagemSuporte = '''CREATE TABLE mensagem_suporte (
   usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
   do_usuario INTEGER NOT NULL, texto TEXT NOT NULL, criado_em TEXT NOT NULL)''';
 
+/// Escolhas do aparelho, como já ter visto o tutorial.
+const criarPreferencia =
+    'CREATE TABLE preferencia (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)';
+
 const criarResumo = '''CREATE TABLE resumo_conversa (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
@@ -54,7 +58,7 @@ const criarTabelas = <String>[
      ativa INTEGER NOT NULL DEFAULT 1)''',
   '''CREATE TABLE refeicao_alimento (
      refeicao_id INTEGER NOT NULL REFERENCES refeicao(id) ON DELETE CASCADE,
-     alimento_id INTEGER NOT NULL REFERENCES alimento(id), PRIMARY KEY (refeicao_id, alimento_id))''',
+     alimento_id INTEGER NOT NULL REFERENCES alimento(id), quantidade REAL, PRIMARY KEY (refeicao_id, alimento_id))''',
   '''CREATE TABLE dia ($_pk, usuario_id INTEGER NOT NULL REFERENCES usuario(id),
      data TEXT NOT NULL, refeicoes_previstas INTEGER NOT NULL,
      kcal_gasta_treino INTEGER NOT NULL DEFAULT 0, UNIQUE (usuario_id, data))''',
@@ -100,4 +104,5 @@ const criarTabelas = <String>[
   criarResumo,
   criarMensagemAudio,
   criarMensagemSuporte,
+  criarPreferencia,
 ];

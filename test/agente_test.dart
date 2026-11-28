@@ -64,7 +64,7 @@ void main() {
       'alimento': 'arroz',
       'refeicao': 'almoço',
     });
-    expect(jsonEncode(r), contains('"Colher de sopa":"14"'));
+    expect(jsonEncode(r), contains('"Colher de sopa":"20"'));
   });
 
   test('escrita só acontece depois de aplicar', () async {
@@ -91,7 +91,7 @@ void main() {
       const args = {
         'refeicao': 'Almoço',
         'remover': 'arroz',
-        'adicionar': 'batata-doce',
+        'adicionar': 'macarrão',
       };
       List<String> almoco() => [
         for (final i
@@ -107,7 +107,7 @@ void main() {
         app.assistente.mensagens.last.acao!,
         StatusAcao.cancelada,
       );
-      expect(almoco(), contains('Arroz cozido'));
+      expect(almoco(), contains('Arroz Branco Cozido'));
 
       modelo.roteiro([('trocar_alimento', args)], 'Confirma?');
       await app.assistente.enviar('troca o arroz');
@@ -115,8 +115,8 @@ void main() {
         app.assistente.mensagens.last.acao!,
         StatusAcao.aplicada,
       );
-      expect(almoco(), contains('Batata-doce cozida'));
-      expect(almoco(), isNot(contains('Arroz cozido')));
+      expect(almoco(), contains('Macarrão Cozido'));
+      expect(almoco(), isNot(contains('Arroz Branco Cozido')));
     },
   );
 
@@ -175,9 +175,9 @@ void main() {
         ('atualizar_peso', {'peso_kg': 80}),
         (
           'adicionar_exercicio',
-          {'exercicio': 'Prancha', 'repeticao': '3 x 30s', 'treino': 'C'},
+          {'exercicio': 'Flexão', 'repeticao': '3 x 30s', 'treino': 'C'},
         ),
-        ('marcar_exercicio', {'exercicio': 'Supino reto', 'concluido': true}),
+        ('marcar_exercicio', {'exercicio': 'Peck deck', 'concluido': true}),
       ], 'Confirma aí.');
       await app.assistente.enviar('várias coisas');
       final acao = app.assistente.mensagens.last.acao!;
@@ -198,7 +198,7 @@ void main() {
       expect(app.dieta.meta.objetivo.name, 'massa');
       expect(app.dieta.avaliacao.pesoKg, 80);
       expect(app.dieta.meta.proteinaG, 160);
-      expect(app.treino.exercicios.map((e) => e.nome), contains('Prancha'));
+      expect(app.treino.exercicios.map((e) => e.nome), contains('Flexão'));
       expect(app.treino.diasComTreino, isNotEmpty);
 
       // voltar atrás devolve o banco exatamente como estava
@@ -212,7 +212,7 @@ void main() {
         app.refeicoes.refeicoes.map((r) => r.nome),
         isNot(contains('Ceia')),
       );
-      expect(app.dieta.avaliacao.pesoKg, 82);
+      expect(app.dieta.avaliacao.pesoKg, 62);
       expect(app.assistente.mensagens.last.conteudo, Prompts.desfeito);
       final desfeita = app.assistente.mensagens
           .lastWhere((m) => m.acao != null)

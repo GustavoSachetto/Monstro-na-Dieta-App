@@ -98,16 +98,37 @@ void main() {
     await assentar();
     expect(find.text('0%'), findsNothing);
 
+    // tocar num alimento permite escolher a quantidade
+    await rolarAte(find.text('Arroz Branco Cozido'));
+    await tester.ensureVisible(find.text('Arroz Branco Cozido').first);
+    await tester.pump();
+    await tester.tap(find.text('Arroz Branco Cozido').first);
+    await assentar();
+    await tester.enterText(find.byType(TextField).last, '100');
+    await tester.tap(find.text('Salvar quantidade'));
+    await assentar();
+    expect(find.text('100 g '), findsWidgets);
+
+    for (var i = 0; i < 8; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     await tester.tap(find.text('Editar'));
     await assentar();
     expect(find.text('Adicionar alimento'), findsWidgets);
+    // editando, as setas trocam a ordem das refeições
+    await tester.ensureVisible(find.byTooltip('Descer Café da manhã'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Descer Café da manhã'));
+    await assentar();
+    expect(app.refeicoes.refeicoes[1].nome, 'Café da manhã');
     await rolarTudo();
     await rolarAte(find.text('Nova refeição'));
 
     await aba('Treino');
     expect(find.text('Treino A'), findsOneWidget);
     expect(find.text('Treino C'), findsOneWidget);
-    expect(find.text('Supino reto'), findsOneWidget);
+    expect(find.text('Supino inclinado com halteres'), findsOneWidget);
     await tester.tap(find.text('Máquinas'));
     await assentar();
     expect(find.text('Fotografar máquina'), findsOneWidget);
@@ -120,10 +141,26 @@ void main() {
     expect(find.text('Colher de sopa'), findsOneWidget);
 
     await aba('Alimentos');
-    expect(find.text('Arroz cozido'), findsOneWidget);
-    await tester.tap(find.text('Arroz cozido'));
+    expect(find.text('Arroz Branco Cozido'), findsOneWidget);
+    await tester.tap(find.text('Arroz Branco Cozido'));
     await assentar();
     expect(find.text('Excluir'), findsOneWidget);
+    // editar abre a tela preenchida e grava no mesmo item
+    await tester.ensureVisible(find.text('Editar'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Editar'));
+    await assentar();
+    expect(find.text('Editar alimento'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Arroz integral');
+    await tester.scrollUntilVisible(
+      find.text('Salvar'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Salvar'));
+    await assentar();
+    // o título pode ter rolado para fora da tela; o que importa é o gravado
+    expect(app.alimentos.ativos.map((a) => a.nome), contains('Arroz integral'));
 
     await aba('Config');
     expect(find.text('Treinei malucão'), findsOneWidget);
@@ -131,12 +168,12 @@ void main() {
     await rolarAte(find.text('Referência diária'));
     // trocar o objetivo atualiza as calorias na hora
     await rolarAte(find.text('Calorias por dia'));
-    expect(find.text('2020 kcal'), findsOneWidget);
-    await tester.ensureVisible(find.text('Ganho de massa'));
+    expect(find.text('2542 kcal'), findsOneWidget);
+    await tester.ensureVisible(find.text('Perda de gordura'));
     await tester.pump();
-    await tester.tap(find.text('Ganho de massa'));
+    await tester.tap(find.text('Perda de gordura'));
     await assentar();
-    expect(find.text('2020 kcal'), findsNothing);
+    expect(find.text('2542 kcal'), findsNothing);
     await rolarTudo();
 
     // os dados do usuário ficam no lado "Conta"

@@ -6,7 +6,14 @@ import 'registro_refeicao.dart';
 
 /// Ajusta a quantidade de cada alimento para chegar o mais perto possível da
 /// meta da refeição (mínimos quadrados por coordenada, como na POC).
-List<RegistroItem> calcularPorcoes(List<Alimento> alimentos, Macros meta) {
+///
+/// Quem está em [fixas] (id do alimento -> quantidade) não é ajustado: os
+/// demais compensam o que ele já entrega.
+List<RegistroItem> calcularPorcoes(
+  List<Alimento> alimentos,
+  Macros meta, {
+  Map<int, double> fixas = const {},
+}) {
   List<double> vetor(double k, double p, double c, double g) => [k, p, c, g];
   const pesos = [2.0, 1.5, 1.0, 1.0];
   final valores = [
@@ -18,10 +25,14 @@ List<RegistroItem> calcularPorcoes(List<Alimento> alimentos, Macros meta) {
     meta.carbo,
     meta.gordura,
   ).map((v) => max(v, 1.0)).toList();
-  final x = List<double>.filled(alimentos.length, 1);
+  final x = [
+    for (final a in alimentos)
+      (fixas[a.id] ?? a.qtdReferencia) / a.qtdReferencia,
+  ];
 
   for (var volta = 0; volta < 300; volta++) {
     for (var i = 0; i < alimentos.length; i++) {
+      if (fixas.containsKey(alimentos[i].id)) continue;
       var cima = 0.0, baixo = 0.0;
       for (var n = 0; n < 4; n++) {
         var outros = 0.0;
@@ -37,16 +48,19 @@ List<RegistroItem> calcularPorcoes(List<Alimento> alimentos, Macros meta) {
     }
   }
 
-  return [for (final (i, a) in alimentos.indexed) _porcao(a, x[i])];
+  return [
+    for (final (i, a) in alimentos.indexed)
+      _porcao(a, fixas[a.id] ?? _medivel(a, x[i])),
+  ];
 }
 
-RegistroItem _porcao(Alimento a, double fator) {
-  // arredonda para algo que dá para medir na cozinha
+/// Arredonda para algo que dá para medir na cozinha.
+double _medivel(Alimento a, double fator) {
   final passo = a.unidade == Unidade.unidade ? 1.0 : 5.0;
-  final qtd = max(
-    passo,
-    (fator * a.qtdReferencia / passo).roundToDouble() * passo,
-  );
+  return max(passo, (fator * a.qtdReferencia / passo).roundToDouble() * passo);
+}
+
+RegistroItem _porcao(Alimento a, double qtd) {
   return RegistroItem(
     alimentoId: a.id,
     descricao: a.nome,

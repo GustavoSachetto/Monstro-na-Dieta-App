@@ -9,6 +9,7 @@ import '../../../core/domain/foto.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/texto.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../tutorial/presentation/alvo_do_guia.dart';
 import '../../../core/widgets/icone.dart';
 import '../../../core/widgets/imagens.dart';
 import '../domain/macros.dart';
@@ -73,13 +74,18 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
         children: [
           Titulo(
             'Refeições',
-            acao: BotaoEditar(
-              editando: editando,
-              onTap: () => setState(() => editando = !editando),
+            acao: AlvoDoGuia(
+              'editar',
+              child: BotaoEditar(
+                editando: editando,
+                onTap: () => setState(() => editando = !editando),
+              ),
             ),
           ),
           const MetaCard(),
-          for (final r in c.refeicoes) _cartao(r),
+          // a chave acompanha o cartão quando a ordem muda
+          for (final r in c.refeicoes)
+            KeyedSubtree(key: ValueKey(r.id), child: _cartao(r)),
           Revelar(
             visivel: editando,
             child: Botao(
@@ -134,6 +140,12 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                   ],
                 ),
               ),
+              if (editando && c.refeicoes.length > 1) ...[
+                _seta(r, -1),
+                const SizedBox(width: 6),
+                _seta(r, 1),
+                const SizedBox(width: 6),
+              ],
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
                 transitionBuilder: (filho, a) =>
@@ -186,7 +198,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                       'Desfazer e voltar ao planejado',
                       onTap: () => c.desfazer(r),
                     )
-                  : concluida
+                  : concluida || Deps.of(context).semInternet
                   ? const SizedBox()
                   : BotaoTracejado(
                       'Comi fora',
@@ -207,6 +219,31 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Muda a posição da refeição; apagada quando já está na ponta.
+  Widget _seta(Refeicao r, int passo) {
+    final c = Deps.of(context).refeicoes;
+    final posicao = c.refeicoes.indexWhere((x) => x.id == r.id) + passo;
+    final pode = posicao >= 0 && posicao < c.refeicoes.length;
+    return IconButton(
+      tooltip: passo < 0 ? 'Subir ${r.nome}' : 'Descer ${r.nome}',
+      visualDensity: VisualDensity.compact,
+      style: IconButton.styleFrom(
+        backgroundColor: Cores.campo,
+        disabledBackgroundColor: Cores.campo,
+      ),
+      onPressed: pode ? () => c.mover(r, passo) : null,
+      // a seta de voltar, girada, aponta para cima ou para baixo
+      icon: RotatedBox(
+        quarterTurns: passo < 0 ? 1 : 3,
+        child: Icone(
+          'voltar',
+          tamanho: 18,
+          cor: pode ? Cores.texto : Cores.borda,
+        ),
       ),
     );
   }
@@ -271,10 +308,14 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
             InkWell(
               onTap: item.alimentoId == null
                   ? null
-                  : () => folhaColheres(
+                  : () => folhaQuantidade(
                       context,
+                      r,
                       item.alimentoId!,
                       item.quantidade,
+                      editavel:
+                          editando ||
+                          !Deps.of(context).refeicoes.feitas.containsKey(r.id),
                     ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,7 +333,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                         '${numero(item.quantidade)} ${item.unidade} ',
                         style: estiloSub,
                       ),
-                      const Icone('colher', tamanho: 12, cor: Cores.verde),
+                      const Icone('lapis', tamanho: 12, cor: Cores.verde),
                     ],
                   ),
                 ],

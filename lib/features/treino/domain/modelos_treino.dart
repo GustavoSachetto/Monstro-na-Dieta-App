@@ -51,6 +51,10 @@ const catalogoMaquinas = <(String, String)>[
   ('Abdominal máquina', 'Abdômen'),
   ('Peck deck', 'Peito'),
   ('Agachamento', 'Pernas'),
+  ('Cadeira adutora', 'Pernas'),
+  ('Cadeira abdutora', 'Pernas'),
+  ('Cadeira flexora', 'Pernas'),
+  ('Panturrilha sentada', 'Pernas'),
 ];
 
 /// Treino concluído vai para o fim da fila; se algo for desmarcado, volta à frente.

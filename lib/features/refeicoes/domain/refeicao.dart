@@ -30,8 +30,15 @@ class Refeicao {
 }
 
 class RefeicaoAlimento {
-  const RefeicaoAlimento({required this.refeicaoId, required this.alimentoId});
+  const RefeicaoAlimento({
+    required this.refeicaoId,
+    required this.alimentoId,
+    this.quantidade,
+  });
 
   final int refeicaoId;
   final int alimentoId;
+
+  /// Escolhida pelo usuário; nula quando o app calcula.
+  final double? quantidade;
 }

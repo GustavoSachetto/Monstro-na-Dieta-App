@@ -6,6 +6,9 @@ import '../../features/assistente/presentation/assistente_page.dart';
 import '../../features/dieta/presentation/configuracoes_page.dart';
 import '../../features/refeicoes/presentation/refeicoes_page.dart';
 import '../../features/treino/presentation/treino_page.dart';
+import '../../features/tutorial/presentation/alvo_do_guia.dart';
+import '../../features/tutorial/presentation/guia_tutorial.dart';
+import '../../features/tutorial/presentation/tutorial_controller.dart';
 import '../../features/utensilios/presentation/utensilios_page.dart';
 import '../di/injector.dart';
 import '../widgets/barra_menu.dart';
@@ -43,6 +46,39 @@ class _ShellState extends State<Shell> {
     });
   });
 
+  TutorialController? _tutorial;
+  int? _passoMostrado;
+  var _contaNoTutorial = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_tutorial != null) return;
+    _tutorial = Deps.of(context).tutorial..addListener(_acompanharTutorial);
+    _acompanharTutorial();
+  }
+
+  @override
+  void dispose() {
+    _tutorial?.removeListener(_acompanharTutorial);
+    super.dispose();
+  }
+
+  /// A cada passo abre a aba de que o Tonhão está falando.
+  void _acompanharTutorial() {
+    final guia = _tutorial!;
+    final passo = guia.passo;
+    final indice = passo == null ? null : guia.indice;
+    if (indice == _passoMostrado) return;
+    final encerrou = passo == null;
+    _passoMostrado = indice;
+    setState(() {
+      aba = encerrou ? 2 : passo.aba;
+      _contaNoTutorial = passo?.conta ?? false;
+      _navegador = GlobalKey<NavigatorState>();
+    });
+  }
+
   void _ir(int nova) {
     Deps.of(context).assistente.fechar();
     // tocar numa aba sempre volta ao começo dela
@@ -52,9 +88,60 @@ class _ShellState extends State<Shell> {
     });
   }
 
+  /// Sem internet ele fica cinza e só explica por quê.
+  Widget _botaoDoTonhao(BuildContext context, bool semInternet) {
+    final rosto = SvgPicture.asset('assets/images/tonhao/rosto.svg');
+    return Semantics(
+      label: 'Falar com o Tonhão',
+      button: true,
+      enabled: !semInternet,
+      child: GestureDetector(
+        onTap: semInternet
+            ? () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('O Tonhão precisa de internet.')),
+              )
+            : Deps.of(context).assistente.abrir,
+        child: Container(
+          width: 62,
+          height: 62,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 3),
+            gradient: LinearGradient(
+              colors: semInternet
+                  ? const [Color(0xFFC9CFCC), Color(0xFF9AA29E)]
+                  : const [Color(0xFFFFB13D), Color(0xFFE5533D)],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Color(semInternet ? 0x33000000 : 0x66E5533D),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: semInternet
+              // o desenho também em tons de cinza
+              ? ColorFiltered(
+                  colorFilter: const ColorFilter.matrix([
+                    0.21, 0.72, 0.07, 0, 0, //
+                    0.21, 0.72, 0.07, 0, 0, //
+                    0.21, 0.72, 0.07, 0, 0, //
+                    0, 0, 0, 1, 0,
+                  ]),
+                  child: rosto,
+                )
+              : rosto,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final assistente = Deps.of(context).assistente;
+    final semInternet = Deps.of(context).semInternet;
     return ListenableBuilder(
       listenable: assistente,
       builder: (context, _) {
@@ -62,10 +149,11 @@ class _ShellState extends State<Shell> {
           _navegador = GlobalKey<NavigatorState>();
         }
         final emSubtela = _navegador.currentState?.canPop() ?? false;
-        return PopScope(
+        final tela = PopScope(
           canPop: false,
           onPopInvokedWithResult: (saiu, _) async {
-            if (saiu) return;
+            // no guia, só os botões dele valem
+            if (saiu || Deps.of(context).tutorial.passo != null) return;
             if (assistente.aberto) {
               assistente.fechar();
             } else if (!await _navegador.currentState!.maybePop() && aba != 2) {
@@ -79,8 +167,12 @@ class _ShellState extends State<Shell> {
                   child: Navigator(
                     key: _navegador,
                     observers: [_Observador(_observador.mudou)],
-                    onGenerateRoute: (_) =>
-                        MaterialPageRoute<void>(builder: (_) => _paginas[aba]),
+                    onGenerateRoute: (_) {
+                      final pagina = aba == 4
+                          ? ConfiguracoesPage(conta: _contaNoTutorial)
+                          : _paginas[aba];
+                      return MaterialPageRoute<void>(builder: (_) => pagina);
+                    },
                   ),
                 ),
                 if (assistente.aberto)
@@ -90,44 +182,27 @@ class _ShellState extends State<Shell> {
                   Positioned(
                     right: 16,
                     bottom: 14,
-                    child: Semantics(
-                      label: 'Falar com o Tonhão',
-                      button: true,
-                      child: GestureDetector(
-                        onTap: assistente.abrir,
-                        child: Container(
-                          width: 62,
-                          height: 62,
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 3),
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFFB13D), Color(0xFFE5533D)],
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x66E5533D),
-                                blurRadius: 18,
-                                offset: Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: SvgPicture.asset(
-                            'assets/images/tonhao/rosto.svg',
-                          ),
-                        ),
-                      ),
+                    child: AlvoDoGuia(
+                      'tonhao',
+                      child: _botaoDoTonhao(context, semInternet),
                     ),
                   ),
               ],
             ),
             bottomNavigationBar: BarraMenu(
+              marcar: (i, item) => AlvoDoGuia('menu_$i', child: item),
               itens: _itens,
               indice: aba,
               onTap: _ir,
             ),
           ),
+        );
+        final guia = Deps.of(context).tutorial;
+        return Stack(
+          children: [
+            tela,
+            if (guia.passo != null) Positioned.fill(child: GuiaTutorial(guia)),
+          ],
         );
       },
     );

@@ -31,6 +31,7 @@ void main() {
               criarResumo,
               criarMensagemAudio,
               criarMensagemSuporte,
+              criarPreferencia,
             ].contains(sql)) {
               continue;
             }
@@ -42,6 +43,10 @@ void main() {
             );
           }
           await semear(db);
+          // o seed é o atual: a coluna nova sai depois, como no banco antigo
+          await db.execute(
+            'ALTER TABLE refeicao_alimento DROP COLUMN quantidade',
+          );
           if (foto != null) {
             await db.update('mensagem_chat', {
               'foto': Uint8List.fromList(foto),
@@ -61,6 +66,8 @@ void main() {
     expect(await novo.query('resumo_conversa'), isEmpty);
     expect(await novo.query('mensagem_audio'), isEmpty);
     expect(await novo.query('mensagem_suporte'), isEmpty);
+    final ligacao = await novo.rawQuery('PRAGMA table_info(refeicao_alimento)');
+    expect(ligacao.map((c) => c['name']), contains('quantidade'));
     final colunas = await novo.rawQuery('PRAGMA table_info(acao_proposta)');
     expect(colunas.map((c) => c['name']), contains('desfazer'));
     await novo.close();

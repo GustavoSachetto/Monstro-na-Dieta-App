@@ -6,6 +6,7 @@ import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/texto.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../tutorial/presentation/alvo_do_guia.dart';
 import '../../../core/widgets/icone.dart';
 import '../../../core/widgets/imagens.dart';
 import '../../../core/widgets/lista_itens.dart';
@@ -28,7 +29,9 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
     final roteiro = tipo == TipoUtensilio.colher
         ? Roteiro.colher
         : Roteiro.recipiente;
-    final fotos = await capturar(context, roteiro);
+    final FotosCapturadas? fotos = Deps.of(context).semInternet
+        ? const {}
+        : await capturar(context, roteiro);
     if (fotos == null) return;
     await navegador.push(
       MaterialPageRoute<void>(builder: (_) => NovoUtensilioPage(tipo, fotos)),
@@ -75,10 +78,13 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
               dica: colher ? 'Buscar colher' : 'Buscar recipiente',
               onChanged: (t) => setState(() => termo = t),
             ),
-            Botao(
-              colher ? 'Nova colher' : 'Novo recipiente',
-              icone: 'mais',
-              onTap: () => _novo(c.visivel),
+            AlvoDoGuia(
+              'novo',
+              child: Botao(
+                colher ? 'Nova colher' : 'Novo recipiente',
+                icone: 'mais',
+                onTap: () => _novo(c.visivel),
+              ),
             ),
             const SizedBox(height: 10),
             if (itens.isEmpty) const Vazio('Nada encontrado.'),
@@ -86,8 +92,9 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
               ItemLista(
                 key: ValueKey(u.id),
                 titulo: u.nome,
-                subtitulo:
-                    '${numero(u.comprimento)} × ${numero(u.largura)} × ${numero(u.altura)} cm',
+                subtitulo: u.comprimento <= 0
+                    ? 'Sem medidas'
+                    : '${numero(u.comprimento)} × ${numero(u.largura)} × ${numero(u.altura)} cm',
                 valor: numero(u.capacidadeMl),
                 unidadeValor: 'ml',
                 imagens: imagensDe(u.fotos, u.nome),
@@ -96,6 +103,11 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
                   cor: Cores.verde,
                 ),
                 detalhe: '${numero(u.capacidadeMl)} g de água',
+                onEditar: () => abrirFolha<void>(
+                  context,
+                  colher ? 'Editar colher' : 'Editar recipiente',
+                  (_) => NovoUtensilioPage.editar(u),
+                ),
                 onExcluir: () => c.excluir(u.id!),
               ),
           ],

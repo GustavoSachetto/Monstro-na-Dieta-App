@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
+import '../../features/abertura/data/verificador_do_aparelho.dart';
+import '../../features/abertura/domain/condicoes_aparelho.dart';
 import '../../features/alimentos/data/alimento_repository_impl.dart';
 import '../../features/alimentos/presentation/alimentos_controller.dart';
 import '../../features/assistente/data/assistente_repository_impl.dart';
@@ -20,12 +22,17 @@ import '../../features/auth/data/auth_repository_simulado.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/dieta/data/dieta_repository_impl.dart';
 import '../../features/dieta/presentation/dieta_controller.dart';
+import '../../features/notificacoes/data/notificador_local.dart';
+import '../../features/notificacoes/domain/agenda_de_lembretes.dart';
+import '../../features/notificacoes/domain/lembretes.dart';
 import '../../features/refeicoes/data/refeicao_repository_impl.dart';
 import '../../features/refeicoes/domain/servico_refeicoes.dart';
 import '../../features/refeicoes/presentation/refeicoes_controller.dart';
 import '../../features/treino/data/treino_repository_impl.dart';
 import '../../features/treino/domain/servico_treino.dart';
 import '../../features/treino/presentation/treino_controller.dart';
+import '../../features/tutorial/data/tutorial_repository_impl.dart';
+import '../../features/tutorial/presentation/tutorial_controller.dart';
 import '../../features/utensilios/data/utensilio_repository_impl.dart';
 import '../../features/utensilios/presentation/utensilios_controller.dart';
 import '../data/dia_local_datasource.dart';
@@ -40,9 +47,13 @@ class Injector {
     ModeloIa? modelo,
     Gravador? gravador,
     Tocador? tocador,
+    Notificador? notificador,
+    VerificadorAparelho? verificador,
   }) {
+    this.verificador = verificador ?? VerificadorDoAparelho();
     this.gravador = gravador ?? GravadorDoAparelho();
     suporte = SuporteRepositoryImpl(db);
+    tutorial = TutorialController(TutorialRepositoryImpl(db));
     final repoAssistente = AssistenteRepositoryImpl(db);
     reproducao = ReproducaoController(
       repoAssistente,
@@ -93,6 +104,12 @@ class Injector {
       agente,
       aoAlterar: recarregarDados,
     );
+    lembretes = AgendaDeLembretes(
+      notificador ?? NotificadorLocal(),
+      logado: () => auth.logado,
+      refeicoes: () => [for (final r in refeicoes.refeicoes) r.nome],
+      mudancas: [auth, refeicoes],
+    );
   }
 
   late final AuthController auth;
@@ -103,6 +120,12 @@ class Injector {
   late final TreinoController treino;
   late final AssistenteController assistente;
   late final Agente agente;
+  late final TutorialController tutorial;
+  late final VerificadorAparelho verificador;
+
+  /// Entrou sem rede: o Tonhão e os cadastros por foto ficam de fora.
+  bool semInternet = false;
+  late final AgendaDeLembretes lembretes;
   late final Gravador gravador;
   late final ReproducaoController reproducao;
   late final SuporteRepository suporte;
@@ -120,6 +143,7 @@ class Injector {
     await auth.carregar();
     await recarregarDados();
     await assistente.carregar();
+    await tutorial.carregar();
   }
 }
 

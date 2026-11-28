@@ -13,7 +13,8 @@ import 'roteiros.dart';
 
 typedef FotosCapturadas = Map<FinalidadeFoto, List<Uint8List>>;
 
-/// Abre o passo a passo. Devolve `null` se o usuário fechar antes do fim.
+/// Abre o passo a passo. Devolve `null` se o usuário fechar antes do fim, e um
+/// mapa vazio se preferir o cadastro sem foto.
 Future<FotosCapturadas?> capturar(BuildContext context, Roteiro roteiro) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<FotosCapturadas>(
@@ -254,6 +255,20 @@ class _CapturaPageState extends State<_CapturaPage> {
                     ),
                 ],
               ),
+              // nos cadastros, dá para ir direto ao formulário
+              if (widget.roteiro != Roteiro.prato)
+                TextButton(
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .pop(<FinalidadeFoto, List<Uint8List>>{}),
+                  child: const Text(
+                    'Cadastrar sem foto',
+                    style: TextStyle(
+                      color: Cores.cinza,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

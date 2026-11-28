@@ -15,11 +15,15 @@ class BarraMenu extends StatelessWidget {
     required this.itens,
     required this.indice,
     required this.onTap,
+    this.marcar,
   });
 
   final List<ItemMenu> itens;
   final int indice;
   final ValueChanged<int> onTap;
+
+  /// Envolve cada item, para o guia saber onde ele está.
+  final Widget Function(int indice, Widget item)? marcar;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -64,7 +68,10 @@ class BarraMenu extends StatelessWidget {
               Row(
                 children: [
                   for (final (i, item) in itens.indexed)
-                    Expanded(child: _botao(i, item)),
+                    Expanded(
+                      child:
+                          marcar?.call(i, _botao(i, item)) ?? _botao(i, item),
+                    ),
                 ],
               ),
             ],

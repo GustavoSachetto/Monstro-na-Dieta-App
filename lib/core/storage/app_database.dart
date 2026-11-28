@@ -12,7 +12,7 @@ Future<Database> abrirBanco(DatabaseFactory fabrica, String caminho) {
   return fabrica.openDatabase(
     caminho,
     options: OpenDatabaseOptions(
-      version: 8,
+      version: 10,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, versao) async {
         for (final sql in criarTabelas) {
@@ -50,6 +50,14 @@ Future<Database> abrirBanco(DatabaseFactory fabrica, String caminho) {
           await db.execute(criarMensagemAudio);
           await db.execute(criarMensagemSuporte);
         }
+        // versão 9: quantidade personalizada na refeição
+        if (antiga < 9) {
+          await db.execute(
+            'ALTER TABLE refeicao_alimento ADD COLUMN quantidade REAL',
+          );
+        }
+        // versão 10: guia do primeiro acesso
+        if (antiga < 10) await db.execute(criarPreferencia);
       },
     ),
   );

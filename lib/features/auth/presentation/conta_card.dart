@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../../core/widgets/versao.dart';
 import '../../suporte/presentation/suporte_page.dart';
 import '../domain/sessao.dart';
 import '../domain/validar_login.dart';
 
-/// Dados de acesso: e-mail, senha (simulada) e sair.
+/// Dados de acesso: e-mail (só leitura), senha (simulada) e sair.
 class ContaCard extends StatefulWidget {
   const ContaCard({super.key});
 
@@ -17,35 +17,7 @@ class ContaCard extends StatefulWidget {
 }
 
 class _ContaCardState extends State<ContaCard> {
-  final email = TextEditingController();
-  String? erro, aviso;
-  var _pronto = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_pronto) return;
-    _pronto = true;
-    email.text = Deps.of(context).auth.sessao?.email ?? '';
-  }
-
-  @override
-  void dispose() {
-    email.dispose();
-    super.dispose();
-  }
-
-  Future<void> _salvarEmail() async {
-    final falha = erroNoEmail(email.text);
-    setState(() {
-      erro = falha;
-      aviso = null;
-    });
-    if (falha != null) return;
-    FocusScope.of(context).unfocus();
-    await Deps.of(context).auth.atualizarEmail(email.text);
-    if (mounted) setState(() => aviso = 'E-mail atualizado.');
-  }
+  String? aviso;
 
   Future<void> _trocarSenha() async {
     final trocou = await abrirFolha<bool>(
@@ -102,13 +74,11 @@ class _ContaCardState extends State<ContaCard> {
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
-              if (google) ...[
-                const Rotulo('Conectado com o Google'),
-                Text(deps.auth.sessao?.email ?? ''),
-              ] else ...[
-                Campo('E-mail', controller: email, erro: erro),
-                Botao.claro('Salvar e-mail', onTap: _salvarEmail),
-                const SizedBox(height: 8),
+              // o e-mail identifica a conta: só é mostrado
+              Rotulo(google ? 'Conectado com o Google' : 'E-mail'),
+              Text(deps.auth.sessao?.email ?? ''),
+              if (!google) ...[
+                const SizedBox(height: 12),
                 Botao.claro('Alterar senha', onTap: _trocarSenha),
               ],
               if (aviso != null) ...[const SizedBox(height: 8), Aviso(aviso!)],
@@ -125,15 +95,14 @@ class _ContaCardState extends State<ContaCard> {
             context,
           ).push(MaterialPageRoute<void>(builder: (_) => const SuportePage())),
         ),
-        if (AppConfig.versao.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Text(
-              'Versão ${AppConfig.versao}',
-              textAlign: TextAlign.center,
-              style: estiloSub,
-            ),
-          ),
+        const SizedBox(height: 8),
+        Botao(
+          'Rever tutorial',
+          cor: Cores.campo,
+          corTexto: Cores.cinza,
+          onTap: deps.tutorial.rever,
+        ),
+        const VersaoApp(),
       ],
     );
   }

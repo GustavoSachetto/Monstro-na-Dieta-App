@@ -129,15 +129,23 @@ Future<void> folhaAdicionarAlimento(BuildContext context, Refeicao refeicao) {
   });
 }
 
-Future<void> folhaColheres(
+/// Quantidade do alimento na refeição e quanto isso dá em colheres. Sem
+/// [editavel] (refeição já concluída) a quantidade só serve para a conversão.
+Future<void> folhaQuantidade(
   BuildContext context,
+  Refeicao refeicao,
   int alimentoId,
-  double quantidade,
-) {
+  double quantidade, {
+  required bool editavel,
+}) {
   final deps = Deps.of(context);
   final alimento = deps.alimentos.porId(alimentoId)!;
+  final personalizada = refeicao.alimentos.any(
+    (x) => x.alimentoId == alimentoId && x.quantidade != null,
+  );
   final campo = TextEditingController(text: numero(quantidade));
-  return abrirFolha<void>(context, '${alimento.nome} em colheres', (folha) {
+  String? erro;
+  return abrirFolha<void>(context, alimento.nome, (folha) {
     return StatefulBuilder(
       builder: (folha, atualizar) {
         final qtd = lerNumero(campo.text) ?? 0;
@@ -149,8 +157,42 @@ Future<void> folhaColheres(
               'Quantidade (${alimento.unidade.name})',
               controller: campo,
               numerico: true,
-              onChanged: (_) => atualizar(() {}),
+              erro: erro,
+              onChanged: (_) => atualizar(() => erro = null),
             ),
+            if (editavel) ...[
+              Botao(
+                'Salvar quantidade',
+                onTap: () {
+                  final nova = lerNumero(campo.text) ?? 0;
+                  if (nova <= 0 || nova > 5000) {
+                    atualizar(() => erro = 'Informe uma quantidade válida.');
+                    return;
+                  }
+                  Navigator.of(folha).pop();
+                  deps.refeicoes.definirQuantidade(
+                    refeicao.id!,
+                    alimentoId,
+                    nova,
+                  );
+                },
+              ),
+              if (personalizada) ...[
+                const SizedBox(height: 8),
+                Botao.claro(
+                  'Voltar ao automático',
+                  onTap: () {
+                    Navigator.of(folha).pop();
+                    deps.refeicoes.definirQuantidade(
+                      refeicao.id!,
+                      alimentoId,
+                      null,
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 12),
+            ],
             if (alimento.mlPorUnidade <= 0)
               const Vazio(
                 'Esse alimento ainda não tem volume medido. Cadastre-o com as fotos com a trena.',
@@ -181,19 +223,21 @@ Future<void> folhaColheres(
                 ),
               const Text('Colher rasa, valor aproximado.', style: estiloSub),
             ],
-            const SizedBox(height: 10),
-            Botao(
-              'Pedir ao Tonhão',
-              cor: Cores.laranja,
-              onTap: () {
-                Navigator.of(folha).pop();
-                deps.assistente.abrir();
-                deps.assistente.enviar(
-                  'Quantas colheres são ${numero(qtd > 0 ? qtd : alimento.qtdReferencia)} '
-                  '${alimento.unidade.name} de ${alimento.nome}?',
-                );
-              },
-            ),
+            if (!deps.semInternet) ...[
+              const SizedBox(height: 10),
+              Botao(
+                'Pedir ao Tonhão',
+                cor: Cores.laranja,
+                onTap: () {
+                  Navigator.of(folha).pop();
+                  deps.assistente.abrir();
+                  deps.assistente.enviar(
+                    'Quantas colheres são ${numero(qtd > 0 ? qtd : alimento.qtdReferencia)} '
+                    '${alimento.unidade.name} de ${alimento.nome}?',
+                  );
+                },
+              ),
+            ],
           ],
         );
       },

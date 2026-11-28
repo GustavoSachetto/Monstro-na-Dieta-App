@@ -34,6 +34,10 @@ Map<int, List<RegistroItem>> montarPlano(
         carbo: meta.carboG * r.percentualMeta / 100 + extras[r.id]! / 4,
         gordura: meta.gorduraG * r.percentualMeta / 100,
       ),
+      fixas: {
+        for (final x in r.alimentos)
+          if (x.quantidade != null) x.alimentoId: x.quantidade!,
+      },
     ),
 };
 

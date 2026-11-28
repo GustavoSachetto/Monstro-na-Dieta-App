@@ -38,8 +38,7 @@ class AlimentoRepositoryImpl implements AlimentoRepository {
 
   @override
   Future<int> salvar(Alimento a) => _db.transaction((txn) async {
-    final id = await txn.insert('alimento', {
-      'usuario_id': a.usuarioId,
+    final colunas = {
       'nome': a.nome,
       'qtd_referencia': a.qtdReferencia,
       'unidade': a.unidade.name,
@@ -51,9 +50,32 @@ class AlimentoRepositoryImpl implements AlimentoRepository {
       'largura_cm': a.largura,
       'altura_cm': a.altura,
       'g_por_colher_sopa': a.gPorColherSopa,
-    });
-    await _fotos.inserir(txn, 'alimento_id', id, a.fotos);
-    return id;
+    };
+    if (a.id == null) {
+      final id = await txn.insert('alimento', {
+        'usuario_id': a.usuarioId,
+        ...colunas,
+      });
+      await _fotos.inserir(txn, 'alimento_id', id, a.fotos);
+      return id;
+    }
+    final antes = (await txn.query(
+      'alimento',
+      columns: ['unidade'],
+      where: 'id = ?',
+      whereArgs: [a.id],
+    )).first;
+    await txn.update('alimento', colunas, where: 'id = ?', whereArgs: [a.id]);
+    // mudou a unidade: as quantidades escolhidas deixam de fazer sentido
+    if (antes['unidade'] != a.unidade.name) {
+      await txn.update(
+        'refeicao_alimento',
+        {'quantidade': null},
+        where: 'alimento_id = ?',
+        whereArgs: [a.id],
+      );
+    }
+    return a.id!;
   });
 
   @override

@@ -2,7 +2,12 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Dados do app vindos do `.env`.
 abstract final class AppConfig {
+  static String _env(String nome) =>
+      dotenv.isInitialized ? (dotenv.maybeGet(nome) ?? '').trim() : '';
+
   /// Vazio quando não configurada: aí a versão não aparece.
-  static String get versao =>
-      dotenv.isInitialized ? (dotenv.maybeGet('APP_VERSION') ?? '').trim() : '';
+  static String get versao => _env('APP_VERSION');
+
+  /// O que o app faz, mostrado ao tocar na versão. Quebras de linha: `\n`.
+  static String get descricao => _env('APP_DESCRICAO');
 }

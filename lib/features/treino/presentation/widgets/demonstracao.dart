@@ -2,9 +2,35 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/texto.dart';
 import 'demonstracoes.g.dart';
+import 'demonstracoes_extras.dart';
+import 'olhos.dart';
 
-List<Peca>? pecasDe(String exercicio) =>
-    demonstracoes[exercicio.trim().toLowerCase()];
+/// Variações que usam a animação de um movimento já desenhado.
+const _parecidos = {
+  'puxador frente': 'puxada na frente',
+  'cadeira adutora': 'cadeira adutora (fechar)',
+  'cadeira abdutora': 'cadeira abdutora (abrir)',
+  'panturrilha sentada': 'panturrilha sentada (máquina)',
+  'peck deck (crucifixo)': 'peck deck',
+  'tríceps corda': 'tríceps na polia',
+  'tríceps pulley barra (pronada)': 'tríceps na polia',
+  'abdominal remador (militar)': 'abdominal',
+  'leg press 45°': 'leg press',
+  'puxador frente aberto': 'puxada na frente',
+  'remada baixa com triângulo': 'remada baixa',
+  'rosca direta com halteres': 'rosca direta',
+};
+
+/// Nome da animação usada pelo exercício.
+String chaveDaAnimacao(String exercicio) {
+  final nome = exercicio.trim().toLowerCase();
+  return _parecidos[nome] ?? nome;
+}
+
+List<Peca>? pecasDe(String exercicio) {
+  final chave = chaveDaAnimacao(exercicio);
+  return demonstracoesExtras[chave] ?? demonstracoes[chave];
+}
 
 bool temDemonstracao(String exercicio) =>
     pecasDe(exercicio) != null && semAcento(exercicio).isNotEmpty;
@@ -39,6 +65,7 @@ class _DemonstracaoState extends State<Demonstracao>
       size: Size.square(widget.tamanho),
       painter: _DemoPainter(
         pecasDe(widget.exercicio)!,
+        olhares[chaveDaAnimacao(widget.exercicio)],
         CurvedAnimation(parent: animacao, curve: Curves.easeInOut),
       ),
     ),
@@ -46,9 +73,10 @@ class _DemonstracaoState extends State<Demonstracao>
 }
 
 class _DemoPainter extends CustomPainter {
-  _DemoPainter(this.pecas, this.t) : super(repaint: t);
+  _DemoPainter(this.pecas, this.olhar, this.t) : super(repaint: t);
 
   final List<Peca> pecas;
+  final Olhar? olhar;
   final Animation<double> t;
 
   /// Caminhos com comandos M, L, H e V (maiúsculos absolutos, minúsculos relativos),
@@ -115,16 +143,33 @@ class _DemoPainter extends CustomPainter {
               ..strokeJoin = StrokeJoin.round,
           );
         case Bola():
+          final centro = Offset.lerp(
+            Offset(peca.x1, peca.y1),
+            Offset(peca.x2, peca.y2),
+            t.value,
+          )!;
           canvas.drawCircle(
-            Offset.lerp(
-              Offset(peca.x1, peca.y1),
-              Offset(peca.x2, peca.y2),
-              t.value,
-            )!,
+            centro,
             peca.raio,
             Paint()..color = Color(peca.cor),
           );
+          // a única bola grande cor de pele é a cabeça
+          if (peca.cor == _pele && peca.raio >= 8) _olhos(canvas, centro);
       }
+    }
+  }
+
+  static const _pele = 0xFFE9B48C;
+
+  void _olhos(Canvas canvas, Offset cabeca) {
+    final o = olhar;
+    if (o == null) return;
+    for (var i = 0; i < o.inicio.length; i++) {
+      canvas.drawCircle(
+        cabeca + Offset.lerp(o.inicio[i], o.fim[i], t.value)!,
+        1.5,
+        Paint()..color = const Color(0xFF2B3430),
+      );
     }
   }
 

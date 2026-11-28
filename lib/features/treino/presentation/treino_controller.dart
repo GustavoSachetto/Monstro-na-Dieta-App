@@ -134,7 +134,7 @@ class TreinoController extends ChangeNotifier {
   Future<String?> adicionarMaquina(
     String nome,
     String grupo,
-    Uint8List foto,
+    Uint8List? foto,
   ) async {
     final limpo = nome.trim();
     if (limpo.isEmpty) return 'Dê um nome à máquina.';
@@ -146,7 +146,9 @@ class TreinoController extends ChangeNotifier {
         usuarioId: usuarioLocal,
         grupo: grupos.firstWhere((g) => g.nome == grupo),
         nome: limpo,
-        fotos: [Foto(finalidade: FinalidadeFoto.capa, dados: foto)],
+        fotos: [
+          if (foto != null) Foto(finalidade: FinalidadeFoto.capa, dados: foto),
+        ],
       ),
     );
     await carregar();

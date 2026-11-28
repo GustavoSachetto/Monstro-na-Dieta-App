@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../../core/widgets/versao.dart';
 import '../domain/validar_login.dart';
+import 'cadastro_page.dart';
+import 'esqueci_senha.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -88,8 +90,27 @@ class _LoginPageState extends State<LoginPage> {
                       autofillHints: const [AutofillHints.password],
                       onSubmitted: (_) => _entrar(),
                     ),
-                    const SizedBox(height: 18),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () =>
+                            folhaEsqueciSenha(context, email.text.trim()),
+                        child: const Text('Esqueci a senha'),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
                     Botao('Entrar', onTap: auth.entrando ? null : _entrar),
+                    const SizedBox(height: 8),
+                    Botao.claro(
+                      'Criar conta',
+                      onTap: auth.entrando
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const CadastroPage(),
+                              ),
+                            ),
+                    ),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
                       child: Row(
@@ -141,15 +162,7 @@ class _LoginPageState extends State<LoginPage> {
                               ],
                             ),
                     ),
-                    if (AppConfig.versao.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 16),
-                        child: Text(
-                          'Versão ${AppConfig.versao}',
-                          textAlign: TextAlign.center,
-                          style: estiloSub,
-                        ),
-                      ),
+                    const VersaoApp(),
                   ],
                 ),
               ),

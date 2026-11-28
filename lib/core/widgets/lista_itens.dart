@@ -15,6 +15,7 @@ class ItemLista extends StatelessWidget {
     required this.imagens,
     required this.reserva,
     required this.onExcluir,
+    this.onEditar,
     this.valor,
     this.unidadeValor,
     this.selos,
@@ -25,6 +26,9 @@ class ItemLista extends StatelessWidget {
   final List<Imagem> imagens;
   final Widget reserva;
   final VoidCallback onExcluir;
+
+  /// Sem ele, o item só pode ser excluído.
+  final VoidCallback? onEditar;
   final String? valor, unidadeValor, detalhe;
   final Widget? selos;
 
@@ -33,17 +37,15 @@ class ItemLista extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 8),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x1712402A),
-          blurRadius: 10,
-          offset: Offset(0, 2),
-        ),
-      ],
+      // mesma borda dos cartões de seção, sem sombra
+      border: Border.all(color: Cores.borda),
+      borderRadius: BorderRadius.circular(14),
     ),
     child: Material(
       color: Colors.transparent,
+      // o realce do toque segue o canto arredondado do cartão
+      borderRadius: BorderRadius.circular(13),
+      clipBehavior: Clip.antiAlias,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
@@ -88,6 +90,15 @@ class ItemLista extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Text(detalhe ?? '', style: estiloSub)),
+                if (onEditar != null)
+                  TextButton.icon(
+                    onPressed: onEditar,
+                    icon: const Icone('lapis', tamanho: 16, cor: Cores.verde),
+                    label: const Text(
+                      'Editar',
+                      style: TextStyle(color: Cores.verde),
+                    ),
+                  ),
                 TextButton.icon(
                   onPressed: onExcluir,
                   icon: const Icone('lixo', tamanho: 16, cor: Cores.vermelho),

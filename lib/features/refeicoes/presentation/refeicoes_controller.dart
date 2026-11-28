@@ -110,6 +110,11 @@ class RefeicoesController extends ChangeNotifier {
     await carregar();
   }
 
+  Future<void> mover(Refeicao r, int passo) async {
+    await _servico.mover(r.id!, passo);
+    await carregar();
+  }
+
   Future<void> adicionarAlimento(Refeicao r, int alimentoId) async {
     await _servico.adicionarAlimento(r.id!, alimentoId);
     await carregar();
@@ -117,6 +122,15 @@ class RefeicoesController extends ChangeNotifier {
 
   Future<void> removerAlimento(Refeicao r, int alimentoId) async {
     await _servico.removerAlimento(r.id!, alimentoId);
+    await carregar();
+  }
+
+  Future<void> definirQuantidade(
+    int refeicaoId,
+    int alimentoId,
+    double? quantidade,
+  ) async {
+    await _servico.definirQuantidade(refeicaoId, alimentoId, quantidade);
     await carregar();
   }
 

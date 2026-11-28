@@ -32,14 +32,26 @@ class UtensilioRepositoryImpl implements UtensilioRepository {
 
   @override
   Future<int> salvar(Utensilio u) => _db.transaction((txn) async {
-    final id = await txn.insert('utensilio', {
-      'usuario_id': u.usuarioId,
+    final colunas = {
       'tipo': u.tipo.name,
       'nome': u.nome,
       'comprimento_cm': u.comprimento,
       'largura_cm': u.largura,
       'altura_cm': u.altura,
       'capacidade_ml': u.capacidadeMl,
+    };
+    if (u.id != null) {
+      await txn.update(
+        'utensilio',
+        colunas,
+        where: 'id = ?',
+        whereArgs: [u.id],
+      );
+      return u.id!;
+    }
+    final id = await txn.insert('utensilio', {
+      'usuario_id': u.usuarioId,
+      ...colunas,
     });
     await _fotos.inserir(txn, 'utensilio_id', id, u.fotos);
     return id;

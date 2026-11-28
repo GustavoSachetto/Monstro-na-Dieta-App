@@ -34,11 +34,6 @@ class AuthController extends ChangeNotifier {
 
   Future<void> entrarComGoogle() => _entrar(_repo.entrarComGoogle);
 
-  Future<void> atualizarEmail(String email) async {
-    await _repo.atualizarEmail(email);
-    await carregar();
-  }
-
   Future<void> sair() async {
     await _repo.sair();
     sessao = null;

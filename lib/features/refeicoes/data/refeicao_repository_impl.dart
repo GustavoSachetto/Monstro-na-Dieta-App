@@ -40,6 +40,7 @@ class RefeicaoRepositoryImpl implements RefeicaoRepository {
               RefeicaoAlimento(
                 refeicaoId: x['refeicao_id'] as int,
                 alimentoId: x['alimento_id'] as int,
+                quantidade: (x['quantidade'] as num?)?.toDouble(),
               ),
           ],
         ),
@@ -108,6 +109,18 @@ class RefeicaoRepositoryImpl implements RefeicaoRepository {
   });
 
   @override
+  Future<void> reordenar(List<int> ids) => _db.transaction((txn) async {
+    for (final (i, id) in ids.indexed) {
+      await txn.update(
+        'refeicao',
+        {'ordem': i},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    }
+  });
+
+  @override
   Future<void> adicionarAlimento(int refeicaoId, int alimentoId) => _db.insert(
     'refeicao_alimento',
     {'refeicao_id': refeicaoId, 'alimento_id': alimentoId},
@@ -117,6 +130,18 @@ class RefeicaoRepositoryImpl implements RefeicaoRepository {
   @override
   Future<void> removerAlimento(int refeicaoId, int alimentoId) => _db.delete(
     'refeicao_alimento',
+    where: 'refeicao_id = ? AND alimento_id = ?',
+    whereArgs: [refeicaoId, alimentoId],
+  );
+
+  @override
+  Future<void> definirQuantidade(
+    int refeicaoId,
+    int alimentoId,
+    double? quantidade,
+  ) => _db.update(
+    'refeicao_alimento',
+    {'quantidade': quantidade},
     where: 'refeicao_id = ? AND alimento_id = ?',
     whereArgs: [refeicaoId, alimentoId],
   );

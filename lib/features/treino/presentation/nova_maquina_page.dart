@@ -9,7 +9,9 @@ import '../domain/modelos_treino.dart';
 
 class NovaMaquinaPage extends StatefulWidget {
   const NovaMaquinaPage(this.foto, {super.key});
-  final Uint8List foto;
+
+  /// Nula no cadastro sem foto.
+  final Uint8List? foto;
 
   @override
   State<NovaMaquinaPage> createState() => _NovaMaquinaPageState();
@@ -56,7 +58,8 @@ class _NovaMaquinaPageState extends State<NovaMaquinaPage> {
   @override
   Widget build(BuildContext context) {
     final c = Deps.of(context).treino;
-    if (!_sugerido) {
+    final foto = widget.foto;
+    if (!_sugerido && foto != null) {
       _sugerido = true;
       // sugestão de exemplo: a primeira do catálogo que ainda não está na academia
       final livre = catalogoMaquinas
@@ -71,15 +74,17 @@ class _NovaMaquinaPageState extends State<NovaMaquinaPage> {
       body: Tela(
         children: [
           const BotaoVoltar(),
-          const Titulo('Que máquina é essa?'),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Image.memory(widget.foto, height: 220, fit: BoxFit.cover),
-          ),
-          const SizedBox(height: 12),
-          const Aviso(
-            'Exemplo da POC: o nome sugerido não vem da foto. Confirme ou escolha outro.',
-          ),
+          Titulo(foto == null ? 'Nova máquina' : 'Que máquina é essa?'),
+          if (foto != null) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.memory(foto, height: 220, fit: BoxFit.cover),
+            ),
+            const SizedBox(height: 12),
+            const Aviso(
+              'Exemplo da POC: o nome sugerido não vem da foto. Confirme ou escolha outro.',
+            ),
+          ],
           _chips(
             catalogoMaquinas.map((m) => m.$1),
             nome.text,
@@ -94,11 +99,7 @@ class _NovaMaquinaPageState extends State<NovaMaquinaPage> {
             'Adicionar ao catálogo',
             onTap: () async {
               final navegador = Navigator.of(context);
-              final falha = await c.adicionarMaquina(
-                nome.text,
-                grupo,
-                widget.foto,
-              );
+              final falha = await c.adicionarMaquina(nome.text, grupo, foto);
               if (falha == null) {
                 navegador.pop();
               } else if (mounted) {

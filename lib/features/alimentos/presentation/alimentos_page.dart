@@ -5,6 +5,7 @@ import '../../../core/captura/roteiros.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/utils/texto.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../tutorial/presentation/alvo_do_guia.dart';
 import '../../../core/widgets/imagens.dart';
 import '../../../core/widgets/lista_itens.dart';
 import '../domain/alimento.dart';
@@ -22,7 +23,10 @@ class _AlimentosPageState extends State<AlimentosPage> {
 
   Future<void> _novo() async {
     final navegador = Navigator.of(context);
-    final fotos = await capturar(context, Roteiro.alimento);
+    // sem internet, o cadastro é só o formulário
+    final FotosCapturadas? fotos = Deps.of(context).semInternet
+        ? const {}
+        : await capturar(context, Roteiro.alimento);
     if (fotos == null) return;
     await navegador.push(
       MaterialPageRoute<void>(builder: (_) => NovoAlimentoPage(fotos)),
@@ -53,7 +57,10 @@ class _AlimentosPageState extends State<AlimentosPage> {
               dica: 'Buscar alimento',
               onChanged: (t) => setState(() => termo = t),
             ),
-            Botao('Novo alimento', icone: 'mais', onTap: _novo),
+            AlvoDoGuia(
+              'novo',
+              child: Botao('Novo alimento', icone: 'mais', onTap: _novo),
+            ),
             const SizedBox(height: 10),
             if (itens.isEmpty) const Vazio('Nenhum alimento encontrado.'),
             for (final a in itens)
@@ -77,6 +84,11 @@ class _AlimentosPageState extends State<AlimentosPage> {
                   ),
                 ),
                 detalhe: _volume(a),
+                onEditar: () => abrirFolha<void>(
+                  context,
+                  'Editar alimento',
+                  (_) => NovoAlimentoPage.editar(a),
+                ),
                 onExcluir: () => c.excluir(a.id!),
               ),
           ],

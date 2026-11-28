@@ -7,6 +7,7 @@ import '../../../core/domain/foto.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/datas.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../tutorial/presentation/alvo_do_guia.dart';
 import '../../../core/widgets/icone.dart';
 import '../../../core/widgets/imagens.dart';
 import '../../../core/widgets/lista_itens.dart';
@@ -29,8 +30,9 @@ class _TreinoPageState extends State<TreinoPage> {
   Future<void> _fotografarMaquina() async {
     final navegador = Navigator.of(context);
     final fotos = await capturar(context, Roteiro.maquina);
-    final foto = fotos?[FinalidadeFoto.capa]?.firstOrNull;
-    if (foto == null) return;
+    if (fotos == null) return;
+    // sem foto, o formulário vem em branco
+    final foto = fotos[FinalidadeFoto.capa]?.firstOrNull;
     await navegador.push(
       MaterialPageRoute<void>(builder: (_) => NovaMaquinaPage(foto)),
     );
@@ -48,9 +50,12 @@ class _TreinoPageState extends State<TreinoPage> {
             'Treino',
             acao: c.vendoMaquinas
                 ? null
-                : BotaoEditar(
-                    editando: editando,
-                    onTap: () => setState(() => editando = !editando),
+                : AlvoDoGuia(
+                    'editar',
+                    child: BotaoEditar(
+                      editando: editando,
+                      onTap: () => setState(() => editando = !editando),
+                    ),
                   ),
           ),
           Alternador<bool>(
@@ -71,7 +76,16 @@ class _TreinoPageState extends State<TreinoPage> {
   }
 
   List<Widget> _maquinas(TreinoController c) => [
-    Botao('Fotografar máquina', icone: 'camera', onTap: _fotografarMaquina),
+    if (Deps.of(context).semInternet)
+      Botao(
+        'Nova máquina',
+        icone: 'mais',
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const NovaMaquinaPage(null)),
+        ),
+      )
+    else
+      Botao('Fotografar máquina', icone: 'camera', onTap: _fotografarMaquina),
     const SizedBox(height: 10),
     if (c.maquinas.isEmpty) const Vazio('Nenhuma máquina no catálogo.'),
     for (final m in c.maquinas)

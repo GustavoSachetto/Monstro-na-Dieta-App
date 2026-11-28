@@ -8,8 +8,19 @@ abstract interface class RefeicaoRepository {
   /// Insere e grava os novos percentuais das demais.
   Future<void> adicionar(Refeicao nova, List<Refeicao> redistribuidas);
   Future<void> excluir(int id, List<Refeicao> redistribuidas);
+
+  /// Grava a ordem em que as refeições aparecem.
+  Future<void> reordenar(List<int> ids);
+
   Future<void> adicionarAlimento(int refeicaoId, int alimentoId);
   Future<void> removerAlimento(int refeicaoId, int alimentoId);
+
+  /// Nula devolve o alimento ao cálculo automático.
+  Future<void> definirQuantidade(
+    int refeicaoId,
+    int alimentoId,
+    double? quantidade,
+  );
 
   Future<Dia?> dia(String data);
   Future<void> salvarKcalTreino(String data, int kcal);
