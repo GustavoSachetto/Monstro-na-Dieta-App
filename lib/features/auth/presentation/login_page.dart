@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comuns.dart';
@@ -72,7 +73,10 @@ class _LoginPageState extends State<LoginPage> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.email],
-                      decoration: InputDecoration(errorText: erroEmail),
+                      decoration: InputDecoration(
+                        errorText: erroEmail,
+                        hintText: 'exemplo@gmail.com',
+                      ),
                     ),
                     const SizedBox(height: 12),
                     const Rotulo('Senha'),
@@ -80,6 +84,7 @@ class _LoginPageState extends State<LoginPage> {
                       key: const Key('senha'),
                       controller: senha,
                       erro: erroSenha,
+                      dica: '****',
                       autofillHints: const [AutofillHints.password],
                       onSubmitted: (_) => _entrar(),
                     ),
@@ -101,7 +106,9 @@ class _LoginPageState extends State<LoginPage> {
                     OutlinedButton(
                       onPressed: auth.entrando ? null : auth.entrarComGoogle,
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        minimumSize: const Size.fromHeight(alturaPadrao),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         side: const BorderSide(color: Cores.borda, width: 1.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -134,6 +141,15 @@ class _LoginPageState extends State<LoginPage> {
                               ],
                             ),
                     ),
+                    if (AppConfig.versao.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Text(
+                          'Versão ${AppConfig.versao}',
+                          textAlign: TextAlign.center,
+                          style: estiloSub,
+                        ),
+                      ),
                   ],
                 ),
               ),

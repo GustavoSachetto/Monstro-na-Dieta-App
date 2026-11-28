@@ -269,8 +269,22 @@ void main() {
     await app.assistente.enviar('e agora?');
     final contexto = jsonEncode(modelo.entradas.last);
     expect(modelo.entradas.last.first['type'], 'user_input');
-    expect(contexto, contains('Situação: cancelada'));
+    expect(modelo.instrucoes.last, contains(': cancelada'));
+    expect(contexto, isNot(contains('[Proposta')));
   });
+
+  test(
+    'anotação interna copiada pelo modelo não aparece na conversa',
+    () async {
+      modelo.roteiro(
+        [],
+        'Li a tabela.\n[Proposta: Cadastrar Pão. Situação: x]',
+      );
+      modelo.respostas.removeAt(0);
+      await app.assistente.enviar('leia');
+      expect(app.assistente.mensagens.last.conteudo, 'Li a tabela.');
+    },
+  );
 
   test(
     'várias fotos vão juntas, ficam salvas e o contexto tem limite',
@@ -300,6 +314,27 @@ void main() {
       expect(jsonEncode(modelo.entradas.last), contains(Prompts.fotoAntiga));
     },
   );
+
+  test('só 6 mensagens vão na íntegra; o resto vira até 3 resumos', () async {
+    for (var i = 1; i <= 14; i++) {
+      await app.assistente.enviar('pergunta $i');
+      expect(modelo.entradas.last.length, lessThanOrEqualTo(6));
+      expect(modelo.entradas.last.first['type'], 'user_input');
+      expect(jsonEncode(modelo.entradas.last.last), contains('pergunta $i'));
+    }
+    expect(modelo.resumidos.length, greaterThan(3));
+    final guardados = await db.query('resumo_conversa', orderBy: 'id');
+    expect(guardados, hasLength(3));
+    // os três últimos resumos, gravados por cima dos antigos
+    final total = modelo.resumidos.length;
+    expect(
+      {for (final r in guardados) r['texto']},
+      {for (var n = total - 2; n <= total; n++) 'R$n'},
+    );
+    expect(guardados.map((r) => r['id']), [1, 2, 3]);
+    expect(modelo.instrucoes.last, contains('- R$total'));
+    expect(modelo.instrucoes.last, isNot(contains('- R1\n')));
+  });
 
   test('sem chave, o Tonhão explica o que falta', () async {
     await db.close();

@@ -36,6 +36,15 @@ abstract final class IaConfig {
   /// Fotos anteriores e atuais que seguem ao modelo, no total.
   static const fotosNoContexto = 8;
 
-  /// Quantas mensagens anteriores seguem junto como contexto.
-  static const mensagensDeContexto = 20;
+  /// Máximo de mensagens que seguem na íntegra; o que passa vira resumo.
+  static const mensagensDeContexto = 6;
+
+  /// Quantas continuam na íntegra logo depois de resumir.
+  static const mensagensMantidas = 3;
+
+  /// Resumos guardados; passando disso, o mais antigo é sobrescrito.
+  static const maximoDeResumos = 3;
+
+  /// Limite de mensagens que entram num mesmo resumo.
+  static const mensagensPorResumo = 30;
 }

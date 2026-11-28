@@ -105,7 +105,7 @@ class ModeloGemini implements ModeloIa {
               'model': modelo,
               'system_instruction': instrucao,
               'input': entrada,
-              'tools': ferramentas,
+              if (ferramentas.isNotEmpty) 'tools': ferramentas,
               'generation_config': {'thinking_level': IaConfig.raciocinio},
               'store': false,
             }),

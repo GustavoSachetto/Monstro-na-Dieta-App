@@ -1,3 +1,4 @@
+import 'package:monstro_na_dieta/features/assistente/domain/prompts.dart';
 import 'package:monstro_na_dieta/features/assistente/data/modelo_gemini.dart';
 import 'package:monstro_na_dieta/features/assistente/domain/modelo_ia.dart';
 
@@ -7,6 +8,8 @@ class ModeloFalso extends ModeloGemini {
 
   final respostas = <RespostaModelo>[];
   final entradas = <List<Passo>>[];
+  final instrucoes = <String>[];
+  final resumidos = <List<Passo>>[];
 
   /// Ferramenta a chamar, seguida da fala final.
   void roteiro(List<(String, Map<String, Object?>)> chamadas, String fala) {
@@ -28,7 +31,13 @@ class ModeloFalso extends ModeloGemini {
     required List<Passo> entrada,
     required List<Map<String, Object?>> ferramentas,
   }) async {
+    // o resumo não consome o roteiro nem conta como pergunta
+    if (instrucao == Prompts.resumir) {
+      resumidos.add([...entrada]);
+      return RespostaModelo(passos: const [], texto: 'R${resumidos.length}');
+    }
     entradas.add([...entrada]);
+    instrucoes.add(instrucao);
     return respostas.isEmpty
         ? const RespostaModelo(passos: [], texto: 'Bora!')
         : respostas.removeAt(0);

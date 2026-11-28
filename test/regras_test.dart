@@ -17,6 +17,15 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'apoio.dart';
 
 void main() {
+  test('separador de dias da conversa', () {
+    final hoje = DateTime(2026, 3, 1, 8);
+    expect(rotuloDoDia(DateTime(2026, 3, 1, 23, 59), hoje), 'Hoje');
+    expect(rotuloDoDia(DateTime(2026, 2, 28), hoje), 'Ontem');
+    expect(rotuloDoDia(DateTime(2026, 1, 5), hoje), '5 de janeiro');
+    expect(rotuloDoDia(DateTime(2025, 12, 31), hoje), '31 de dezembro de 2025');
+    expect(horaDe(DateTime(2026, 3, 1, 7, 5)), '07:05');
+  });
+
   late Database db;
   late Injector app;
 

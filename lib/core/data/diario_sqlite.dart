@@ -22,6 +22,8 @@ class DiarioSqlite implements DiarioAlteracoes {
   ];
 
   Future<void> _ligar() async {
+    // sem isto, o INSERT OR REPLACE apaga a linha antiga sem disparar o gatilho
+    await _db.execute('PRAGMA recursive_triggers = ON');
     await _db.execute(
       'CREATE TEMP TABLE IF NOT EXISTS diario (seq INTEGER PRIMARY KEY, sql TEXT)',
     );
@@ -62,6 +64,7 @@ class DiarioSqlite implements DiarioAlteracoes {
   }
 
   Future<void> _desligar() async {
+    await _db.execute('PRAGMA recursive_triggers = OFF');
     for (final t in _tabelas) {
       for (final evento in ['INSERT', 'UPDATE', 'DELETE']) {
         await _db.execute('DROP TRIGGER IF EXISTS diario_${t}_$evento');

@@ -63,6 +63,18 @@ void main() {
     await tester.pumpWidget(MonstroApp(injector: app));
     await assentar();
 
+    // campos e botões do login têm a mesma altura
+    for (final alvo in [
+      find.byKey(const Key('email')),
+      find.byKey(const Key('senha')),
+      find.ancestor(of: find.text('Entrar'), matching: find.byType(Material)),
+      find.byType(OutlinedButton),
+    ]) {
+      expect(tester.getSize(alvo.first).height, 50, reason: '$alvo');
+    }
+    expect(find.text('exemplo@gmail.com'), findsOneWidget);
+    expect(find.text('****'), findsOneWidget);
+
     // começa no login, que valida antes de entrar
     await tester.tap(find.text('Entrar'));
     await tester.pump();
@@ -153,6 +165,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Falar com o Tonhão'));
     await assentar();
     expect(find.text('Tonhão'), findsOneWidget);
+    expect(find.text('Hoje'), findsOneWidget);
 
     // o agente (modelo de mentira) propõe, e aplicar muda o app
     modelo.roteiro([
@@ -176,11 +189,46 @@ void main() {
     expect(find.text('Voltar atrás'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
 
+    // áudio: segura, arrasta até o cadeado, pausa, continua e envia
+    await tester.enterText(find.byType(TextField).last, '');
+    await tester.pump();
+    final dedo = await tester.startGesture(
+      tester.getCenter(find.bySemanticsLabel('Gravar áudio')),
+    );
+    await assentar();
+    expect(find.text('‹ arraste até o cadeado'), findsOneWidget);
+    await dedo.moveBy(const Offset(-70, 0));
+    await dedo.up();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.byTooltip('Pausar gravação'));
+    await tester.pump();
+    expect(find.text('Pausado'), findsOneWidget);
+    await tester.tap(find.byTooltip('Continuar gravação'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Enviar áudio'));
+    await assentar();
+    await tester.tap(find.byTooltip('Ouvir áudio'));
+    await assentar();
+    expect(find.byTooltip('Pausar áudio'), findsOneWidget);
+
     // sair volta ao login; o botão do Google (simulado) entra de novo
     await tester.tap(find.text('Voltar'));
     await assentar();
     await aba('Config');
     await tester.tap(find.text('Conta'));
+    await assentar();
+    // suporte: um botão abaixo de sair abre a conversa
+    await rolarAte(find.text('Dúvidas ou sugestões'));
+    await tester.ensureVisible(find.text('Dúvidas ou sugestões'));
+    await tester.pump();
+    await tester.tap(find.text('Dúvidas ou sugestões'));
+    await assentar();
+    await tester.enterText(find.byType(TextField).last, 'Quero modo escuro');
+    await tester.tap(find.byTooltip('Enviar'));
+    await assentar();
+    expect(find.text('Quero modo escuro'), findsOneWidget);
+    expect(find.textContaining('Anotado!'), findsOneWidget);
+    await tester.tap(find.text('Voltar'));
     await assentar();
     await rolarAte(find.text('Sair da conta'));
     await tester.ensureVisible(find.text('Sair da conta'));

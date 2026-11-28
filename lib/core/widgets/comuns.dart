@@ -125,7 +125,12 @@ class Botao extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        child: conteudo,
+        child: compacto
+            ? conteudo
+            : ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: alturaPadrao),
+                child: conteudo,
+              ),
       ),
     );
   }
@@ -569,12 +574,14 @@ class CampoSenha extends StatefulWidget {
     this.erro,
     this.onSubmitted,
     this.autofillHints,
+    this.dica,
   });
 
   final TextEditingController controller;
   final String? erro;
   final ValueChanged<String>? onSubmitted;
   final Iterable<String>? autofillHints;
+  final String? dica;
 
   @override
   State<CampoSenha> createState() => _CampoSenhaState();
@@ -591,6 +598,7 @@ class _CampoSenhaState extends State<CampoSenha> {
     onSubmitted: widget.onSubmitted,
     decoration: InputDecoration(
       errorText: widget.erro,
+      hintText: widget.dica,
       suffixIcon: IconButton(
         tooltip: esconder ? 'Mostrar senha' : 'Ocultar senha',
         onPressed: () => setState(() => esconder = !esconder),

@@ -71,6 +71,6 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Usada para escolher fotos já tiradas.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>O app não grava áudio; a permissão é exigida pelo componente de câmera.</string>
+	<string>Usada para gravar áudios no chat.</string>
 </dict>
 </plist>

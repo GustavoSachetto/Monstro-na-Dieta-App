@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Altura comum dos campos e dos botões de largura total.
+const alturaPadrao = 50.0;
+
 abstract final class Cores {
   static const verde = Color(0xFF1F8A5B);
   static const verdeEscuro = Color(0xFF14603F);
@@ -33,11 +36,14 @@ ThemeData temaDoApp() {
       bodyColor: Cores.texto,
       displayColor: Cores.texto,
     ),
+    // mesmas alturas no celular e no navegador
+    visualDensity: VisualDensity.standard,
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: Cores.campo,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+      // com a linha de 24, o campo fica na altura padrão
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       enabledBorder: borda(Colors.transparent),
       focusedBorder: borda(Cores.verde),
       errorBorder: borda(Cores.vermelho),

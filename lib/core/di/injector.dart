@@ -4,7 +4,12 @@ import 'package:sqflite_common/sqlite_api.dart';
 import '../../features/alimentos/data/alimento_repository_impl.dart';
 import '../../features/alimentos/presentation/alimentos_controller.dart';
 import '../../features/assistente/data/assistente_repository_impl.dart';
+import '../../features/assistente/data/audio_do_aparelho.dart';
 import '../../features/assistente/data/modelo_gemini.dart';
+import '../../features/assistente/domain/audio.dart';
+import '../../features/assistente/presentation/reproducao_controller.dart';
+import '../../features/suporte/data/suporte_repository_impl.dart';
+import '../../features/suporte/domain/suporte_repository.dart';
 import '../../features/assistente/domain/agente.dart';
 import '../../features/assistente/domain/ferramentas/consultas.dart';
 import '../../features/assistente/domain/ferramentas/escritas.dart';
@@ -30,7 +35,19 @@ import '../data/foto_local_datasource.dart';
 /// Monta o app: banco -> repositórios -> serviços -> controladores. Quando
 /// houver API própria, basta trocar aqui as implementações dos repositórios.
 class Injector {
-  Injector(Database db, {ModeloIa? modelo}) {
+  Injector(
+    Database db, {
+    ModeloIa? modelo,
+    Gravador? gravador,
+    Tocador? tocador,
+  }) {
+    this.gravador = gravador ?? GravadorDoAparelho();
+    suporte = SuporteRepositoryImpl(db);
+    final repoAssistente = AssistenteRepositoryImpl(db);
+    reproducao = ReproducaoController(
+      repoAssistente,
+      tocador ?? TocadorDoAparelho(),
+    );
     final fotos = FotoLocalDatasource();
     final dias = DiaLocalDatasource();
 
@@ -72,7 +89,7 @@ class Injector {
       ...escritas(fontes),
     ], DiarioSqlite(db));
     assistente = AssistenteController(
-      AssistenteRepositoryImpl(db),
+      repoAssistente,
       agente,
       aoAlterar: recarregarDados,
     );
@@ -86,6 +103,9 @@ class Injector {
   late final TreinoController treino;
   late final AssistenteController assistente;
   late final Agente agente;
+  late final Gravador gravador;
+  late final ReproducaoController reproducao;
+  late final SuporteRepository suporte;
 
   Future<void> recarregarDados() async {
     // a dieta vem primeiro: as porções dependem da meta

@@ -26,7 +26,14 @@ void main() {
         version: versao,
         onCreate: (db, _) async {
           for (final sql in criarTabelas) {
-            if (sql == criarMensagemFoto) continue;
+            if ([
+              criarMensagemFoto,
+              criarResumo,
+              criarMensagemAudio,
+              criarMensagemSuporte,
+            ].contains(sql)) {
+              continue;
+            }
             final antigo = sql.replaceAll(', desfazer TEXT)', ')');
             await db.execute(
               versao == 4 && sql.contains('CREATE TABLE mensagem_chat')
@@ -51,6 +58,9 @@ void main() {
     final novo = await abrirBanco(databaseFactoryFfi, caminho);
     expect(await novo.query('mensagem_chat'), hasLength(1));
     expect(await novo.query('mensagem_foto'), isEmpty);
+    expect(await novo.query('resumo_conversa'), isEmpty);
+    expect(await novo.query('mensagem_audio'), isEmpty);
+    expect(await novo.query('mensagem_suporte'), isEmpty);
     final colunas = await novo.rawQuery('PRAGMA table_info(acao_proposta)');
     expect(colunas.map((c) => c['name']), contains('desfazer'));
     await novo.close();

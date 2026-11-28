@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../suporte/presentation/suporte_page.dart';
 import '../domain/sessao.dart';
 import '../domain/validar_login.dart';
 
@@ -114,6 +116,24 @@ class _ContaCardState extends State<ContaCard> {
           ),
         ),
         Botao('Sair da conta', cor: Cores.vermelho, onTap: _confirmarSaida),
+        const SizedBox(height: 8),
+        Botao(
+          'Dúvidas ou sugestões',
+          cor: Cores.campo,
+          corTexto: Cores.cinza,
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const SuportePage())),
+        ),
+        if (AppConfig.versao.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(
+              'Versão ${AppConfig.versao}',
+              textAlign: TextAlign.center,
+              style: estiloSub,
+            ),
+          ),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'acao_proposta.dart';
+import 'audio.dart';
 
 enum Autor { usuario, assistente }
 
@@ -15,6 +16,8 @@ class MensagemChat {
     required this.conteudo,
     this.audioUrl,
     this.fotos = const [],
+    this.audio,
+    this.temAudio = false,
     this.duracaoSeg,
     required this.criadoEm,
     this.acao,
@@ -30,6 +33,14 @@ class MensagemChat {
   /// Imagens enviadas (`tipo` foto), da tabela `mensagem_foto`.
   final List<Uint8List> fotos;
   final int? duracaoSeg;
+
+  /// Preenchido só ao gravar; para tocar, é lido sob demanda.
+  final AudioGravado? audio;
+  final bool temAudio;
   final DateTime criadoEm;
   final AcaoProposta? acao;
 }
+
+/// Tira anotações internas (`[Proposta: ...]`) que o modelo tenha escrito.
+String semAnotacoes(String texto) =>
+    texto.replaceAll(RegExp(r'\s*\[Proposta:[^\]]*(\]|$)'), '').trim();

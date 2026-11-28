@@ -102,3 +102,11 @@ O `.env` precisa existir para compilar, mesmo vazio. Sem a chave o app funciona,
 ## Login
 
 **Simulado** (`features/auth/data/auth_repository_simulado.dart`): aceita qualquer e-mail válido com senha de 4 caracteres ou mais, e o botão do Google não fala com o Google. Não protege nada; a senha não é guardada. Antes de publicar, troque por uma implementação real de `AuthRepository`.
+
+## Memória da conversa
+
+Seguem ao Gemini no máximo 6 mensagens na íntegra. O que passa disso é resumido pelo próprio modelo (uma chamada extra de vez em quando) e guardado em `resumo_conversa`: ficam até 3 resumos, e o mais antigo é sobrescrito. Os limites estão em `core/config/ia_config.dart`.
+
+## Áudio e suporte
+
+No chat, segurar o microfone grava e soltar envia; arrastar até o cadeado trava, e então dá para pausar e continuar (limite de 10 minutos). O áudio fica no SQLite e pode ser ouvido, mas ainda não é enviado ao Gemini. A tela "Dúvidas ou sugestões" (Config → Conta) é uma conversa **simulada**: não há servidor, nada sai do aparelho.

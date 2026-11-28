@@ -7,6 +7,22 @@ const criarSessao = '''CREATE TABLE sessao (
      usuario_id INTEGER NOT NULL REFERENCES usuario(id), email TEXT NOT NULL,
      provedor TEXT NOT NULL, criada_em TEXT NOT NULL)''';
 
+/// O áudio vai em pedaços: o Android não lê linhas acima de 2 MB.
+const criarMensagemAudio = '''CREATE TABLE mensagem_audio (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mensagem_id INTEGER NOT NULL REFERENCES mensagem_chat(id) ON DELETE CASCADE,
+  parte INTEGER NOT NULL, mime TEXT NOT NULL, dados BLOB NOT NULL)''';
+
+const criarMensagemSuporte = '''CREATE TABLE mensagem_suporte (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+  do_usuario INTEGER NOT NULL, texto TEXT NOT NULL, criado_em TEXT NOT NULL)''';
+
+const criarResumo = '''CREATE TABLE resumo_conversa (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+  texto TEXT NOT NULL, ate_mensagem_id INTEGER NOT NULL, criado_em TEXT NOT NULL)''';
+
 const criarMensagemFoto = '''CREATE TABLE mensagem_foto (
      id INTEGER PRIMARY KEY AUTOINCREMENT,
      mensagem_id INTEGER NOT NULL REFERENCES mensagem_chat(id) ON DELETE CASCADE,
@@ -81,4 +97,7 @@ const criarTabelas = <String>[
      mensagem_id INTEGER NOT NULL UNIQUE REFERENCES mensagem_chat(id) ON DELETE CASCADE,
      tipo TEXT NOT NULL, parametros TEXT NOT NULL, status TEXT NOT NULL, respondida_em TEXT, desfazer TEXT)''',
   criarSessao,
+  criarResumo,
+  criarMensagemAudio,
+  criarMensagemSuporte,
 ];

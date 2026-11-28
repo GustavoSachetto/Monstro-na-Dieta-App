@@ -8,6 +8,7 @@ import 'ferramenta.dart';
 import 'mensagem_chat.dart';
 import 'modelo_ia.dart';
 import 'prompts.dart';
+import 'resumo_conversa.dart';
 
 class RespostaAgente {
   const RespostaAgente(this.texto, [this.proposta]);
@@ -59,11 +60,6 @@ class Agente {
       if (m.fotos.isNotEmpty && !enviar.contains(m)) {
         conteudo = '$conteudo ${Prompts.fotoAntiga}';
       }
-      final a = m.acao;
-      if (a != null) {
-        conteudo +=
-            '\n[Proposta: ${a.titulo} — ${a.detalhe}. Situação: ${a.status.name}]';
-      }
       passos.add(
         doUsuario
             ? _modelo.passoUsuario(
@@ -79,21 +75,75 @@ class Agente {
   /// A última mensagem da lista é a pergunta do usuário. Se o modelo estiver
   /// indisponível, a pergunta recomeça no próximo: recomeçar é seguro, porque
   /// nada é gravado antes da confirmação.
-  Future<RespostaAgente> conversar(List<MensagemChat> mensagens) async {
+  Future<RespostaAgente> conversar(
+    List<MensagemChat> mensagens, {
+    List<ResumoConversa> resumos = const [],
+  }) => _comReserva(() => _conversar(mensagens, resumos));
+
+  /// Condensa um trecho antigo da conversa. Só o texto segue; imagens não.
+  Future<String> resumir(List<MensagemChat> trecho) async {
+    final inicio = trecho.length - IaConfig.mensagensPorResumo;
+    final linhas = [
+      for (final m in trecho.skip(inicio < 0 ? 0 : inicio))
+        [
+          m.autor == Autor.usuario ? 'Usuário:' : 'Tonhão:',
+          m.conteudo,
+          if (m.fotos.isNotEmpty) '(com foto)',
+          if (m.tipo == TipoMensagem.audio) '(áudio não ouvido)',
+          if (m.acao case final a?)
+            '(proposta: ${a.titulo} — ${a.detalhe}: ${a.status.name})',
+        ].join(' '),
+    ];
+    final resposta = await _comReserva(
+      () => _modelo.gerar(
+        instrucao: Prompts.resumir,
+        entrada: [_modelo.passoUsuario(linhas.join('\n'))],
+        ferramentas: const [],
+      ),
+    );
+    final texto = semAnotacoes(resposta.texto);
+    if (texto.isEmpty) throw const ErroIa(Prompts.semResposta);
+    return texto;
+  }
+
+  Future<T> _comReserva<T>(Future<T> Function() pedido) async {
     _modelo.usarPrincipal();
     while (true) {
       try {
-        return await _conversar(mensagens);
+        return await pedido();
       } on ErroIa catch (e) {
         if (!e.indisponivel || !_modelo.usarReserva()) rethrow;
       }
     }
   }
 
-  Future<RespostaAgente> _conversar(List<MensagemChat> mensagens) async {
-    final entrada = _contexto(mensagens);
-    final instrucao =
-        '${Prompts.sistema}\n${Prompts.contexto(porExtenso(chaveHoje()))}';
+  Future<RespostaAgente> _conversar(
+    List<MensagemChat> mensagens,
+    List<ResumoConversa> resumos,
+  ) async {
+    // o que já foi resumido não segue de novo na íntegra
+    final ate = resumos.isEmpty ? 0 : resumos.last.ateMensagemId;
+    final entrada = _contexto([
+      for (final m in mensagens)
+        if ((m.id ?? 0) > ate) m,
+    ]);
+    // a situação das propostas vai aqui, e não no histórico: no meio das
+    // falas, o modelo copiava a anotação para a resposta
+    final propostasAnteriores = [
+      for (final m in mensagens)
+        if (m.acao case final a?)
+          '${a.titulo} — ${a.detalhe}: ${a.status.name}',
+    ];
+    final instrucao = [
+      Prompts.sistema,
+      Prompts.contexto(porExtenso(chaveHoje())),
+      if (resumos.isNotEmpty)
+        Prompts.memoria([for (final r in resumos) r.texto]),
+      if (propostasAnteriores.isNotEmpty)
+        Prompts.situacaoDasPropostas(
+          propostasAnteriores.reversed.take(5).toList().reversed,
+        ),
+    ].join('\n');
     final declaracoes = [for (final f in _ferramentas.values) f.declaracao];
     final propostas = <String, ItemProposta>{};
     RespostaAgente responder(String texto) => RespostaAgente(
@@ -110,7 +160,7 @@ class Agente {
       entrada.addAll(resposta.passos);
 
       if (resposta.chamadas.isEmpty) {
-        final texto = resposta.texto.trim();
+        final texto = semAnotacoes(resposta.texto);
         return responder(
           texto.isNotEmpty
               ? texto

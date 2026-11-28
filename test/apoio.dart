@@ -1,16 +1,27 @@
 import 'package:monstro_na_dieta/core/di/injector.dart';
 import 'package:monstro_na_dieta/core/storage/app_database.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/audio.dart';
 import 'package:monstro_na_dieta/features/assistente/domain/modelo_ia.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'audio_falso.dart';
 import 'modelo_falso.dart';
 
 /// App completo sobre um SQLite em memória, com os dados de exemplo e um
 /// modelo de IA de mentira (os testes não chamam o Gemini).
-Future<(Database, Injector)> abrirApp({ModeloIa? modelo}) async {
+Future<(Database, Injector)> abrirApp({
+  ModeloIa? modelo,
+  Gravador? gravador,
+  Tocador? tocador,
+}) async {
   sqfliteFfiInit();
   final db = await abrirBanco(databaseFactoryFfi, inMemoryDatabasePath);
-  final injector = Injector(db, modelo: modelo ?? ModeloFalso());
+  final injector = Injector(
+    db,
+    modelo: modelo ?? ModeloFalso(),
+    gravador: gravador ?? GravadorFalso(),
+    tocador: tocador ?? TocadorFalso(),
+  );
   await injector.carregar();
   return (db, injector);
 }

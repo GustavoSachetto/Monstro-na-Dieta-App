@@ -6,10 +6,12 @@ import '../../../core/domain/usuario_local.dart';
 import '../domain/acao_proposta.dart';
 import '../domain/agente.dart';
 import '../domain/assistente_repository.dart';
+import '../domain/audio.dart';
 import '../domain/ferramenta.dart';
 import '../domain/mensagem_chat.dart';
 import '../domain/modelo_ia.dart';
 import '../domain/prompts.dart';
+import '../domain/resumo_conversa.dart';
 
 enum PoseTonhao { normal, pensa, flex }
 
@@ -66,6 +68,7 @@ class AssistenteController extends ChangeNotifier {
     int? duracao,
     AcaoProposta? acao,
     List<Uint8List> fotos = const [],
+    AudioGravado? audio,
   }) async {
     await _repo.adicionar(
       MensagemChat(
@@ -75,6 +78,7 @@ class AssistenteController extends ChangeNotifier {
         conteudo: texto,
         duracaoSeg: duracao,
         fotos: fotos,
+        audio: audio,
         criadoEm: DateTime.now(),
         acao: acao,
       ),
@@ -97,7 +101,7 @@ class AssistenteController extends ChangeNotifier {
         await _dizer(Autor.assistente, Prompts.semChave);
         return;
       }
-      final r = await _agente.conversar(mensagens);
+      final r = await _agente.conversar(mensagens, resumos: await _memoria());
       await _dizer(Autor.assistente, r.texto, acao: r.proposta);
     } on ErroIa catch (e) {
       await _dizer(Autor.assistente, e.mensagem);
@@ -110,14 +114,36 @@ class AssistenteController extends ChangeNotifier {
     }
   }
 
-  /// O microfone ainda não é ligado.
-  Future<void> enviarAudio(int segundos) async {
-    if (digitando) return;
+  /// Resume o que já não cabe no contexto e devolve os resumos guardados.
+  Future<List<ResumoConversa>> _memoria() async {
+    final resumos = await _repo.resumos();
+    final ate = resumos.isEmpty ? 0 : resumos.last.ateMensagemId;
+    final bloco = blocoAResumir([
+      for (final m in mensagens)
+        if (m.id! > ate) m,
+    ]);
+    if (bloco.isEmpty) return resumos;
+    try {
+      final texto = await _agente.resumir(bloco);
+      await _repo.salvarResumo(
+        ResumoConversa(texto: texto, ateMensagemId: bloco.last.id!),
+      );
+    } catch (erro) {
+      // sem resumo agora, a pergunta segue; tenta de novo na próxima
+      debugPrint('Falha ao resumir: $erro');
+      return resumos;
+    }
+    return _repo.resumos();
+  }
+
+  /// O áudio é guardado para ouvir depois; o Tonhão ainda não o escuta.
+  Future<void> enviarAudio(AudioGravado audio, int segundos) async {
     await _dizer(
       Autor.usuario,
       '',
       tipo: TipoMensagem.audio,
-      duracao: segundos < 1 ? 1 : segundos,
+      duracao: segundos,
+      audio: audio,
     );
     await _dizer(Autor.assistente, Prompts.audioNaoSuportado);
   }
