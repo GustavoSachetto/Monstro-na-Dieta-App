@@ -12,4 +12,5 @@ Um aplicativo simples e intuitivo de planejamento de dieta com inteligência art
 - Componentes reutilizaveis e customizaveis, junto de Clean Architecture separada por funcionalidade
 - Tecnologias (Flutter e SQLite)
 
-![alt text](image.png)
+## Resultado
+![alt text](docs/image.png)
