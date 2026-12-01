@@ -297,24 +297,59 @@ class Alternador<T> extends StatelessWidget {
   /// Marcação em verde (formulários); senão, em branco (abas).
   final bool destacado;
 
+  static const _duracao = Duration(milliseconds: 250);
+
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: Cores.campo,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) {
+    final escolhida = opcoes.indexWhere((o) => o.valor == valor);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Cores.campo,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Stack(
         children: [
-          for (final o in opcoes)
-            Expanded(child: marcar?.call(o.valor, _botao(o)) ?? _botao(o)),
+          // um só bloco, que desliza até a opção escolhida
+          if (escolhida >= 0)
+            Positioned.fill(
+              child: AnimatedAlign(
+                duration: _duracao,
+                curve: Curves.easeOutCubic,
+                alignment: Alignment(
+                  opcoes.length < 2
+                      ? 0
+                      : -1 + 2 * escolhida / (opcoes.length - 1),
+                  0,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / opcoes.length,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: destacado ? Cores.verde : Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final o in opcoes)
+                  Expanded(
+                    child: marcar?.call(o.valor, _botao(o)) ?? _botao(o),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 
   Widget _botao(OpcaoAlternador<T> o) {
     final ligado = o.valor == valor;
@@ -325,52 +360,50 @@ class Alternador<T> extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: ligado,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+        child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 3),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: ligado
-                ? (destacado ? Cores.verde : Colors.white)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (o.icone != null) ...[
-                Icone(o.icone!, tamanho: 17, cor: cor),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                child: Text(
-                  o.rotulo,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: cor,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ),
-              if (o.contador != null) ...[
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0x12000000),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+          // texto e ícone mudam de cor junto com o deslizar
+          child: TweenAnimationBuilder<Color?>(
+            duration: _duracao,
+            tween: ColorTween(end: cor),
+            builder: (_, tom, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (o.icone != null) ...[
+                  Icone(o.icone!, tamanho: 17, cor: tom),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
                   child: Text(
-                    '${o.contador}',
-                    style: TextStyle(fontSize: 11, color: cor),
+                    o.rotulo,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: tom,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                    ),
                   ),
                 ),
+                if (o.contador != null) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0x12000000),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '${o.contador}',
+                      style: TextStyle(fontSize: 11, color: tom),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
