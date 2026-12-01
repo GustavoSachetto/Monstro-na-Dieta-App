@@ -2,6 +2,14 @@
 
 Um aplicativo simples e intuitivo de planejamento de dieta com inteligência artificial (IA), focado para ser adaptavel conforme as repentinas mudanças cotidianas, na qual você poderá contar com a IA para replanejar sua dieta a medida que os alimentos forem se esgotando.
 
-![alt text](image.png)
+## Construção
 
-![alt text](image-1.png)
+- Controle de notas de liberação / releases
+- Seguimentação de ambientes via flags (DEMO, DEV, HML)
+- Interface moderna e intuitiva junto da integração com IA (Gemini)
+- Verificação de requisitos minimos de memória, armazenamento e conectividade na tela de splash
+- Visualização de tutorial no primeiro uso do APP, junto da central de "Dúvidas ou Sugestões" CHAT SUPORTE
+- Componentes reutilizaveis e customizaveis, junto de Clean Architecture separada por funcionalidade
+- Tecnologias (Flutter e SQLite)
+
+![alt text](image.png)
