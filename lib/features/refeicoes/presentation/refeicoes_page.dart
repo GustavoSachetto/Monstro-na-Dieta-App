@@ -13,12 +13,14 @@ import '../../../core/widgets/comuns.dart';
 import '../../tutorial/presentation/alvo_do_guia.dart';
 import '../../../core/widgets/icone.dart';
 import '../../../core/widgets/imagens.dart';
+import '../../alimentos/domain/alimento.dart';
 import '../domain/macros.dart';
 import '../domain/refeicao.dart';
 import '../domain/registro_refeicao.dart';
 import 'comi_fora_page.dart';
 import 'folhas_refeicao.dart';
 import 'meta_card.dart';
+import '../../../core/l10n/l10n.dart';
 
 class RefeicoesPage extends StatefulWidget {
   const RefeicoesPage({super.key});
@@ -75,7 +77,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
         larga: true,
         children: [
           Titulo(
-            'Refeições',
+            context.l10n.refeicoes,
             acao: AlvoDoGuia(
               'editar',
               child: BotaoEditar(
@@ -95,7 +97,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
           Revelar(
             visivel: editando,
             child: Botao(
-              'Nova refeição',
+              context.l10n.novaRefeicao,
               icone: 'mais',
               onTap: () => folhaNovaRefeicao(context),
             ),
@@ -131,10 +133,14 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                       TextSpan(
                         style: estiloSub,
                         children: [
-                          TextSpan(text: '${r.percentualMeta}% da meta'),
+                          TextSpan(
+                            text: context.l10n.percentualDaMeta(
+                              r.percentualMeta,
+                            ),
+                          ),
                           if (extra > 0)
                             TextSpan(
-                              text: ' · +$extra kcal treino',
+                              text: context.l10n.extraTreino(extra),
                               style: const TextStyle(
                                 color: Cores.laranjaEscuro,
                                 fontWeight: FontWeight.w700,
@@ -159,7 +165,9 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                 child: !editando
                     ? Botao(
                         key: const ValueKey('concluir'),
-                        concluida ? 'Concluída' : 'Concluir',
+                        concluida
+                            ? context.l10n.concluida
+                            : context.l10n.concluir,
                         icone: 'ok',
                         compacto: true,
                         cor: concluida ? Cores.verde : Cores.verdeClaro,
@@ -169,7 +177,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                     : c.refeicoes.length > 1
                     ? Botao(
                         key: const ValueKey('excluir'),
-                        confirmando == r.id ? 'Excluir?' : '',
+                        confirmando == r.id ? context.l10n.excluirPergunta : '',
                         icone: confirmando == r.id ? null : 'lixo',
                         compacto: true,
                         cor: confirmando == r.id
@@ -201,13 +209,13 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
               padding: const EdgeInsets.only(top: 8),
               child: fora
                   ? BotaoTracejado(
-                      'Desfazer e voltar ao planejado',
+                      context.l10n.desfazerVoltarPlanejado,
                       onTap: () => c.desfazer(r),
                     )
                   : concluida || Deps.of(context).semInternet
                   ? const SizedBox()
                   : BotaoTracejado(
-                      'Comi fora',
+                      context.l10n.comiFora,
                       icone: 'camera',
                       onTap: () => _comiFora(r),
                     ),
@@ -218,7 +226,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
             child: Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Botao.claro(
-                'Adicionar alimento',
+                context.l10n.adicionarAlimento,
                 icone: 'mais',
                 onTap: () => folhaAdicionarAlimento(context, r),
               ),
@@ -235,7 +243,9 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
     final posicao = c.refeicoes.indexWhere((x) => x.id == r.id) + passo;
     final pode = posicao >= 0 && posicao < c.refeicoes.length;
     return IconButton(
-      tooltip: passo < 0 ? 'Subir ${r.nome}' : 'Descer ${r.nome}',
+      tooltip: passo < 0
+          ? context.l10n.subir(r.nome)
+          : context.l10n.descer(r.nome),
       visualDensity: VisualDensity.compact,
       style: IconButton.styleFrom(
         backgroundColor: Cores.campo,
@@ -255,7 +265,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
   }
 
   Widget _tabela(Refeicao r, List<RegistroItem> itens) {
-    if (itens.isEmpty) return const Vazio('Nenhum alimento escolhido.');
+    if (itens.isEmpty) return Vazio(context.l10n.nenhumAlimentoEscolhido);
     const cabecalho = TextStyle(
       fontSize: 11,
       fontWeight: FontWeight.w600,
@@ -302,8 +312,13 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
 
     return Column(
       children: [
-        linha(const Text('ALIMENTO', style: cabecalho), [
-          for (final t in ['PROT', 'CARB', 'GORD', 'KCAL'])
+        linha(Text(context.l10n.colAlimento, style: cabecalho), [
+          for (final t in [
+            context.l10n.colProteina,
+            context.l10n.colCarbo,
+            context.l10n.colGordura,
+            context.l10n.colKcal,
+          ])
             SizedBox(
               width: 38,
               child: Text(t, textAlign: TextAlign.right, style: cabecalho),
@@ -336,7 +351,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                   Row(
                     children: [
                       Text(
-                        '${numero(item.quantidade)} ${item.unidade} ',
+                        '${numero(item.quantidade)} ${rotuloDaUnidade(item.unidade)} ',
                         style: estiloSub,
                       ),
                       const Icone('lapis', tamanho: 12, cor: Cores.verde),
@@ -351,7 +366,7 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                   Deps.of(context).refeicoes
                       .removerAlimento(r, item.alimentoId!),
               child: Semantics(
-                label: 'Remover ${item.descricao}',
+                label: context.l10n.remover(item.descricao),
                 child: const Text(
                   '×',
                   textAlign: TextAlign.right,
@@ -361,9 +376,12 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
             ),
           ),
         linha(
-          const Text(
-            'Total',
-            style: TextStyle(fontWeight: FontWeight.w700, color: Cores.verde),
+          Text(
+            context.l10n.total,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              color: Cores.verde,
+            ),
           ),
           numeros(
             total,
@@ -394,8 +412,8 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Chip(
-                  label: Text('Comi fora'),
+                Chip(
+                  label: Text(context.l10n.comiFora),
                   visualDensity: VisualDensity.compact,
                 ),
                 Text(
@@ -406,7 +424,11 @@ class _RefeicoesPageState extends State<RefeicoesPage> {
                   ),
                 ),
                 Text(
-                  'P ${t.proteina.round()} g · C ${t.carbo.round()} g · G ${t.gordura.round()} g',
+                  context.l10n.resumoMacros(
+                    t.proteina.round(),
+                    t.carbo.round(),
+                    t.gordura.round(),
+                  ),
                   style: estiloSub,
                 ),
               ],

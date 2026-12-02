@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
 
 /// Barra arredondada com um trecho em degradê que vai e volta.
 class Carregando extends StatefulWidget {
@@ -36,7 +37,7 @@ class _CarregandoState extends State<Carregando>
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Carregando',
+    label: context.l10n.carregando,
     child: Container(
       width: widget.largura,
       height: 6,

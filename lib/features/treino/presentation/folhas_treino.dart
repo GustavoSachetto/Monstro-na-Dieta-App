@@ -6,23 +6,24 @@ import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comuns.dart';
 import '../domain/modelos_treino.dart';
+import '../../../core/l10n/l10n.dart';
 
 Future<void> folhaExercicio(BuildContext context) {
   final c = Deps.of(context).treino;
   final nome = TextEditingController();
   final repeticao = TextEditingController(text: '3 x 12');
   String? erro;
-  return abrirFolha<void>(context, 'Novo exercício', (folha) {
+  return abrirFolha<void>(context, context.l10n.novoExercicio, (folha) {
     return StatefulBuilder(
       builder: (folha, atualizar) => Column(
         children: [
-          Campo('Exercício', controller: nome, erro: erro),
-          Campo('Repetição', controller: repeticao),
+          Campo(folha.l10n.exercicio, controller: nome, erro: erro),
+          Campo(folha.l10n.repeticao, controller: repeticao),
           Botao(
-            'Salvar',
+            folha.l10n.salvar,
             onTap: () {
               if (nome.text.trim().isEmpty || repeticao.text.trim().isEmpty) {
-                atualizar(() => erro = 'Preencha o exercício e a repetição.');
+                atualizar(() => erro = textos.preenchaExercicio);
                 return;
               }
               Navigator.of(folha).pop();
@@ -35,8 +36,11 @@ Future<void> folhaExercicio(BuildContext context) {
   });
 }
 
-Future<void> folhaModelo(BuildContext context) =>
-    abrirFolha<void>(context, 'Modelo de treino', (_) => const _Modelo());
+Future<void> folhaModelo(BuildContext context) => abrirFolha<void>(
+  context,
+  context.l10n.modeloDeTreino,
+  (_) => const _Modelo(),
+);
 
 class _Modelo extends StatefulWidget {
   const _Modelo();
@@ -73,10 +77,7 @@ class _ModeloState extends State<_Modelo> {
               ],
               onChanged: c.escolherModelo,
             ),
-            const Text(
-              'Toque na letra para mudar o grupo de treino.',
-              style: estiloSub,
-            ),
+            Text(context.l10n.toqueNaLetra, style: estiloSub),
             for (final grupo in gruposMusculares)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
@@ -84,7 +85,7 @@ class _ModeloState extends State<_Modelo> {
                   children: [
                     Expanded(
                       child: Text(
-                        grupo,
+                        nomeDoGrupo(grupo),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -122,14 +123,12 @@ class _ModeloState extends State<_Modelo> {
               ),
             const SizedBox(height: 10),
             if (c.maquinas.isEmpty)
-              const Vazio(
-                'Cadastre as máquinas na aba Máquinas para separar o treino.',
-              )
+              Vazio(context.l10n.cadastreMaquinas)
             else
               Botao(
                 confirmando
-                    ? 'Substituir o treino atual? Toque de novo'
-                    : 'Separar meu treino',
+                    ? context.l10n.substituirTreino
+                    : context.l10n.separarTreino,
                 cor: Cores.laranja,
                 onTap: () {
                   _espera?.cancel();

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'lembretes.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Mantém as notificações de acordo com as refeições, sem tela nenhuma: só
 /// refaz a agenda quando a lista muda ou o usuário entra e sai da conta.
@@ -24,7 +25,8 @@ class AgendaDeLembretes {
   /// Em fila, para duas mudanças seguidas não se atropelarem.
   Future<void> atualizar() => _fila = _fila.then((_) async {
     final nomes = logado() ? refeicoes() : const <String>[];
-    final atual = nomes.join('\n');
+    // o idioma entra na chave: ao trocar, os lembretes são reagendados
+    final atual = nomes.isEmpty ? '' : [textos.localeName, ...nomes].join('\n');
     // ao abrir, nada a fazer até haver o que agendar (e sem pedir permissão)
     if (atual == _ultima || (atual.isEmpty && _ultima == null)) return;
     try {

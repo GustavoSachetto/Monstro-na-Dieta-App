@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'audio.dart';
+
 /// Um passo da conversa no formato do provedor; o domínio não o interpreta.
 typedef Passo = Map<String, Object?>;
 
@@ -50,7 +52,11 @@ abstract interface class ModeloIa {
   /// Passa ao próximo modelo; `false` se não houver mais.
   bool usarReserva();
 
-  Passo passoUsuario(String texto, {List<Uint8List> imagens});
+  Passo passoUsuario(
+    String texto, {
+    List<Uint8List> imagens,
+    List<AudioGravado> audios,
+  });
   Passo passoAssistente(String texto);
   Passo passoResultado(
     ChamadaFerramenta chamada,

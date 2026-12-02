@@ -5,6 +5,7 @@ import '../utils/texto.dart';
 import 'comuns.dart';
 import 'icone.dart';
 import 'imagens.dart';
+import '../l10n/l10n.dart';
 
 /// Linha compacta; ao tocar, mostra as fotos, o detalhe e a opção de excluir.
 class ItemLista extends StatelessWidget {
@@ -96,17 +97,17 @@ class ItemLista extends StatelessWidget {
                   TextButton.icon(
                     onPressed: onEditar,
                     icon: const Icone('lapis', tamanho: 16, cor: Cores.verde),
-                    label: const Text(
-                      'Editar',
-                      style: TextStyle(color: Cores.verde),
+                    label: Text(
+                      context.l10n.editar,
+                      style: const TextStyle(color: Cores.verde),
                     ),
                   ),
                 TextButton.icon(
                   onPressed: onExcluir,
                   icon: const Icone('lixo', tamanho: 16, cor: Cores.vermelho),
-                  label: const Text(
-                    'Excluir',
-                    style: TextStyle(color: Cores.vermelho),
+                  label: Text(
+                    context.l10n.excluir,
+                    style: const TextStyle(color: Cores.vermelho),
                   ),
                 ),
               ],

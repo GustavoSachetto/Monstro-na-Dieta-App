@@ -1,33 +1,36 @@
-enum Objetivo {
-  massa('Ganho de massa'),
-  gordura('Perda de gordura'),
-  custom('Customizada');
+import '../../../core/l10n/l10n.dart';
 
-  const Objetivo(this.rotulo);
-  final String rotulo;
+enum Objetivo {
+  massa,
+  gordura,
+  custom;
+
+  String get rotulo => switch (this) {
+    massa => textos.objetivoMassa,
+    gordura => textos.objetivoGordura,
+    custom => textos.objetivoCustom,
+  };
 }
 
 enum Biotipo {
-  ecto(
-    'Ectomorfo',
-    'Magro, com dificuldade de ganhar peso: +1 g/kg de carboidrato.',
-    1,
-  ),
-  meso(
-    'Mesomorfo',
-    'Atlético, ganha e perde peso com facilidade: sem ajuste.',
-    0,
-  ),
-  endo(
-    'Endomorfo',
-    'Acumula gordura com facilidade: -0,5 g/kg de carboidrato.',
-    -0.5,
-  );
+  ecto(1),
+  meso(0),
+  endo(-0.5);
 
-  const Biotipo(this.rotulo, this.dica, this.ajusteCarbo);
-  final String rotulo;
-  final String dica;
+  const Biotipo(this.ajusteCarbo);
   final double ajusteCarbo;
+
+  String get rotulo => switch (this) {
+    ecto => textos.biotipoEcto,
+    meso => textos.biotipoMeso,
+    endo => textos.biotipoEndo,
+  };
+
+  String get dica => switch (this) {
+    ecto => textos.dicaEcto,
+    meso => textos.dicaMeso,
+    endo => textos.dicaEndo,
+  };
 }
 
 class MetaDieta {

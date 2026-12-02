@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'macros.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Item de um prato comido fora. Valores por 100 g.
 class ItemPrato {
@@ -22,37 +23,37 @@ class PratoEstimado {
   PratoEstimado.exemplo()
     : itens = [
         ItemPrato(
-          'Tutu de feijão',
+          textos.pratoTutu,
           150,
           const Macros(kcal: 130, proteina: 6, carbo: 18, gordura: 4),
         ),
         ItemPrato(
-          'Ovo frito',
+          textos.pratoOvo,
           50,
           const Macros(kcal: 196, proteina: 13.6, carbo: 0.8, gordura: 15),
         ),
         ItemPrato(
-          'Couve refogada',
+          textos.pratoCouve,
           60,
           const Macros(kcal: 90, proteina: 3, carbo: 8, gordura: 6),
         ),
         ItemPrato(
-          'Linguiça',
+          textos.pratoLinguica,
           100,
           const Macros(kcal: 300, proteina: 16, carbo: 1, gordura: 26),
         ),
         ItemPrato(
-          'Costelinha',
+          textos.pratoCostelinha,
           130,
           const Macros(kcal: 290, proteina: 25, gordura: 21),
         ),
         ItemPrato(
-          'Torresmo',
+          textos.pratoTorresmo,
           70,
           const Macros(kcal: 540, proteina: 27, gordura: 48),
         ),
         ItemPrato(
-          'Mandioca frita',
+          textos.pratoMandioca,
           90,
           const Macros(kcal: 300, proteina: 2, carbo: 40, gordura: 15),
         ),

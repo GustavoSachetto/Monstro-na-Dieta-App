@@ -6,6 +6,7 @@ import '../../../utensilios/domain/utensilio.dart';
 import '../ferramenta.dart';
 import '../prompts.dart';
 import 'fontes.dart';
+import '../../../../core/l10n/l10n.dart';
 
 Map<String, Object> _macros(Macros m) => {
   'kcal': m.kcal.round(),
@@ -131,7 +132,7 @@ List<FerramentaConsulta> consultas(Fontes f) => [
         p.alimentos.where((a) => a.ativo),
         (a) => a.nome,
         args.textoDe('alimento'),
-        'alimento',
+        textos.tipoAlimento,
       );
       if (alimento.mlPorUnidade <= 0) {
         throw ErroFerramenta(
@@ -148,7 +149,12 @@ List<FerramentaConsulta> consultas(Fontes f) => [
         final nome = args.textoOpcional('refeicao');
         final alvo = nome == null
             ? null
-            : acharPorNome(p.refeicoes, (r) => r.nome, nome, 'refeição');
+            : acharPorNome(
+                p.refeicoes,
+                (r) => r.nome,
+                nome,
+                textos.tipoRefeicao,
+              );
         for (final r in alvo == null ? p.refeicoes : [alvo]) {
           final item = p.plano[r.id]!
               .where((i) => i.alimentoId == alimento.id)

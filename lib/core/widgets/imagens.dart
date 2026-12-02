@@ -7,6 +7,7 @@ import '../domain/foto.dart';
 import '../theme/app_theme.dart';
 import 'comuns.dart';
 import '../utils/texto.dart';
+import '../l10n/l10n.dart';
 
 /// Uma imagem do app: foto gravada (bytes) ou desenho de exemplo (asset).
 class Imagem {
@@ -214,7 +215,7 @@ class _VisorState extends State<_Visor> {
               child: Align(
                 alignment: Alignment.centerRight,
                 child: Botao.claro(
-                  'Voltar',
+                  context.l10n.voltar,
                   icone: 'voltar',
                   compacto: true,
                   onTap: () => Navigator.of(context).pop(),
@@ -246,7 +247,7 @@ class _VisorState extends State<_Visor> {
                       ),
                     ),
                     Text(
-                      '${n + 1} de ${widget.imagens.length}',
+                      context.l10n.contagemDe(n + 1, widget.imagens.length),
                       style: const TextStyle(color: Colors.white),
                     ),
                     IconButton(

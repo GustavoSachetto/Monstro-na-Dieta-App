@@ -6,6 +6,7 @@ import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comuns.dart';
 import '../domain/modelos_treino.dart';
+import '../../../core/l10n/l10n.dart';
 
 class NovaMaquinaPage extends StatefulWidget {
   const NovaMaquinaPage(this.foto, {super.key});
@@ -38,14 +39,15 @@ class _NovaMaquinaPageState extends State<NovaMaquinaPage> {
   Widget _chips(
     Iterable<String> opcoes,
     String atual,
-    ValueChanged<String> onTap,
-  ) => Wrap(
+    ValueChanged<String> onTap, {
+    String Function(String)? rotulo,
+  }) => Wrap(
     spacing: 7,
     runSpacing: 4,
     children: [
       for (final o in opcoes)
         ChoiceChip(
-          label: Text(o),
+          label: Text(rotulo?.call(o) ?? o),
           selected: o == atual,
           showCheckmark: false,
           selectedColor: Cores.verde,
@@ -74,7 +76,7 @@ class _NovaMaquinaPageState extends State<NovaMaquinaPage> {
       body: Tela(
         children: [
           TituloComVoltar(
-            foto == null ? 'Nova máquina' : 'Que máquina é essa?',
+            foto == null ? context.l10n.novaMaquina : context.l10n.queMaquina,
           ),
           if (foto != null) ...[
             ClipRRect(
@@ -82,9 +84,7 @@ class _NovaMaquinaPageState extends State<NovaMaquinaPage> {
               child: Image.memory(foto, height: 220, fit: BoxFit.cover),
             ),
             const SizedBox(height: 12),
-            const Aviso(
-              'Exemplo da POC: o nome sugerido não vem da foto. Confirme ou escolha outro.',
-            ),
+            Aviso(context.l10n.exemploMaquina),
           ],
           _chips(
             catalogoMaquinas.map((m) => m.$1),
@@ -92,12 +92,17 @@ class _NovaMaquinaPageState extends State<NovaMaquinaPage> {
             (n) => _escolher(catalogoMaquinas.firstWhere((m) => m.$1 == n)),
           ),
           const SizedBox(height: 12),
-          Campo('Nome', controller: nome, erro: erro),
-          const Rotulo('Grupo muscular'),
-          _chips(gruposMusculares, grupo, (g) => setState(() => grupo = g)),
+          Campo(context.l10n.nome, controller: nome, erro: erro),
+          Rotulo(context.l10n.grupoMuscular),
+          _chips(
+            gruposMusculares,
+            grupo,
+            (g) => setState(() => grupo = g),
+            rotulo: nomeDoGrupo,
+          ),
           const SizedBox(height: 14),
           Botao(
-            'Adicionar ao catálogo',
+            context.l10n.adicionarAoCatalogo,
             onTap: () async {
               final navegador = Navigator.of(context);
               final falha = await c.adicionarMaquina(nome.text, grupo, foto);

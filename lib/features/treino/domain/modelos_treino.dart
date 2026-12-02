@@ -1,3 +1,5 @@
+import '../../../core/l10n/l10n.dart';
+
 /// Pontos de partida por quantidade de treinos; cada grupo pode mudar de letra.
 const modelosTreino = <String, Map<String, List<String>>>{
   'AB': {
@@ -33,6 +35,18 @@ const gruposMusculares = [
   'Tríceps',
   'Abdômen',
 ];
+
+/// Nome do grupo no idioma em uso. No banco ele continua em português.
+String nomeDoGrupo(String grupo) => switch (grupo) {
+  'Peito' => textos.grupoPeito,
+  'Costas' => textos.grupoCostas,
+  'Pernas' => textos.grupoPernas,
+  'Ombro' => textos.grupoOmbro,
+  'Bíceps' => textos.grupoBiceps,
+  'Tríceps' => textos.grupoTriceps,
+  'Abdômen' => textos.grupoAbdomen,
+  _ => grupo,
+};
 
 String repeticaoPadrao(String grupo) =>
     grupo == 'Abdômen' ? '3 x 20' : (grupo == 'Pernas' ? '4 x 12' : '3 x 12');

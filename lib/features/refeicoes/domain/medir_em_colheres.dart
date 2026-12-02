@@ -1,12 +1,13 @@
 import '../../alimentos/domain/alimento.dart';
 import '../../utensilios/domain/utensilio.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Quantas colheres rasas, arredondando para meias.
 String emColheres(Alimento alimento, double quantidade, Utensilio colher) {
   final n =
       (quantidade * alimento.mlPorUnidade / colher.capacidadeMl * 2).round() /
       2;
-  if (n == 0) return 'menos de ½';
+  if (n == 0) return textos.menosDeMeia;
   final inteiro = n.floor();
   if (n == inteiro) return '$inteiro';
   return inteiro == 0 ? '½' : '$inteiro ½';

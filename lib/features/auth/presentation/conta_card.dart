@@ -7,6 +7,7 @@ import '../../../core/widgets/versao.dart';
 import '../../suporte/presentation/suporte_page.dart';
 import '../domain/sessao.dart';
 import '../domain/validar_login.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Dados de acesso: e-mail (só leitura), senha (simulada) e sair.
 class ContaCard extends StatefulWidget {
@@ -22,11 +23,11 @@ class _ContaCardState extends State<ContaCard> {
   Future<void> _trocarSenha() async {
     final trocou = await abrirFolha<bool>(
       context,
-      'Alterar senha',
+      context.l10n.alterarSenha,
       (_) => const _NovaSenha(),
     );
     if (trocou == true && mounted) {
-      setState(() => aviso = 'Senha alterada (simulação: nada é guardado).');
+      setState(() => aviso = textos.senhaAlterada);
     }
   }
 
@@ -34,22 +35,25 @@ class _ContaCardState extends State<ContaCard> {
     final deps = Deps.of(context);
     final sair = await abrirFolha<bool>(
       context,
-      'Sair da conta',
+      context.l10n.sairDaConta,
       (folha) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Quer mesmo sair? Seus dados continuam salvos neste aparelho.',
-            style: TextStyle(color: Cores.cinza, height: 1.5),
+          Text(
+            folha.l10n.querSair,
+            style: const TextStyle(color: Cores.cinza, height: 1.5),
           ),
           const SizedBox(height: 16),
           Botao(
-            'Sim, sair',
+            folha.l10n.simSair,
             cor: Cores.vermelho,
             onTap: () => Navigator.of(folha).pop(true),
           ),
           const SizedBox(height: 8),
-          Botao.claro('Cancelar', onTap: () => Navigator.of(folha).pop(false)),
+          Botao.claro(
+            folha.l10n.cancelar,
+            onTap: () => Navigator.of(folha).pop(false),
+          ),
         ],
       ),
     );
@@ -69,26 +73,32 @@ class _ContaCardState extends State<ContaCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Conta',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              Text(
+                context.l10n.conta,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               // o e-mail identifica a conta: só é mostrado
-              Rotulo(google ? 'Conectado com o Google' : 'E-mail'),
+              Rotulo(
+                google ? context.l10n.conectadoGoogle : context.l10n.email,
+              ),
               Text(deps.auth.sessao?.email ?? ''),
               if (!google) ...[
                 const SizedBox(height: 12),
-                Botao.claro('Alterar senha', onTap: _trocarSenha),
+                Botao.claro(context.l10n.alterarSenha, onTap: _trocarSenha),
               ],
               if (aviso != null) ...[const SizedBox(height: 8), Aviso(aviso!)],
             ],
           ),
         ),
-        Botao('Sair da conta', cor: Cores.vermelho, onTap: _confirmarSaida),
+        Botao(
+          context.l10n.sairDaConta,
+          cor: Cores.vermelho,
+          onTap: _confirmarSaida,
+        ),
         const SizedBox(height: 8),
         Botao(
-          'Dúvidas ou sugestões',
+          context.l10n.duvidasOuSugestoes,
           cor: Cores.campo,
           corTexto: Cores.cinza,
           onTap: () => Navigator.of(
@@ -97,7 +107,7 @@ class _ContaCardState extends State<ContaCard> {
         ),
         const SizedBox(height: 8),
         Botao(
-          'Rever tutorial',
+          context.l10n.reverTutorial,
           cor: Cores.campo,
           corTexto: Cores.cinza,
           onTap: deps.tutorial.rever,
@@ -142,14 +152,14 @@ class _NovaSenhaState extends State<_NovaSenha> {
         );
     return Column(
       children: [
-        campo('Nova senha', nova),
-        campo('Repita a nova senha', repetida, erro),
+        campo(context.l10n.novaSenha, nova),
+        campo(context.l10n.repitaNovaSenha, repetida, erro),
         Botao(
-          'Salvar',
+          context.l10n.salvar,
           onTap: () {
             final falha =
                 erroNaSenha(nova.text) ??
-                (nova.text == repetida.text ? null : 'As senhas não conferem.');
+                (nova.text == repetida.text ? null : textos.senhasNaoConferem);
             if (falha != null) {
               setState(() => erro = falha);
               return;

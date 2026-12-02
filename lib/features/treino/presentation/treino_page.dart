@@ -13,10 +13,12 @@ import '../../../core/widgets/icone.dart';
 import '../../../core/widgets/imagens.dart';
 import '../../../core/widgets/lista_itens.dart';
 import '../domain/exercicio.dart';
+import '../domain/modelos_treino.dart';
 import 'folhas_treino.dart';
 import 'nova_maquina_page.dart';
 import 'treino_controller.dart';
 import 'widgets/demonstracao.dart';
+import '../../../core/l10n/l10n.dart';
 
 class TreinoPage extends StatefulWidget {
   const TreinoPage({super.key});
@@ -49,7 +51,7 @@ class _TreinoPageState extends State<TreinoPage> {
         larga: true,
         children: [
           Titulo(
-            'Treino',
+            context.l10n.treino,
             acao: c.vendoMaquinas
                 ? null
                 : AlvoDoGuia(
@@ -63,8 +65,12 @@ class _TreinoPageState extends State<TreinoPage> {
           Alternador<bool>(
             valor: c.vendoMaquinas,
             opcoes: [
-              const OpcaoAlternador(false, 'Meu treino'),
-              OpcaoAlternador(true, 'Máquinas', contador: c.maquinas.length),
+              OpcaoAlternador(false, context.l10n.meuTreino),
+              OpcaoAlternador(
+                true,
+                context.l10n.maquinas,
+                contador: c.maquinas.length,
+              ),
             ],
             onChanged: (v) {
               editando = false;
@@ -80,23 +86,27 @@ class _TreinoPageState extends State<TreinoPage> {
   List<Widget> _maquinas(TreinoController c) => [
     if (Deps.of(context).semInternet)
       Botao(
-        'Nova máquina',
+        context.l10n.novaMaquina,
         icone: 'mais',
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const NovaMaquinaPage(null)),
         ),
       )
     else
-      Botao('Fotografar máquina', icone: 'camera', onTap: _fotografarMaquina),
+      Botao(
+        context.l10n.fotografarMaquina,
+        icone: 'camera',
+        onTap: _fotografarMaquina,
+      ),
     const SizedBox(height: 10),
-    if (c.maquinas.isEmpty) const Vazio('Nenhuma máquina no catálogo.'),
+    if (c.maquinas.isEmpty) Vazio(context.l10n.nenhumaMaquina),
     Grade(
       children: [
         for (final m in c.maquinas)
           ItemLista(
             key: ValueKey(m.id),
             titulo: m.nome,
-            subtitulo: m.grupo.nome,
+            subtitulo: nomeDoGrupo(m.grupo.nome),
             imagens: imagensDe(m.fotos, m.nome, maquina: true),
             reserva: const Icone('haltere', cor: Cores.verde),
             onExcluir: () => c.excluirMaquina(m.id!),
@@ -117,7 +127,7 @@ class _TreinoPageState extends State<TreinoPage> {
         child: Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Botao.claro(
-            'Modelo de treino: ${c.modelo.keys.join()} · Ajustar',
+            context.l10n.modeloAjustar(c.modelo.keys.join()),
             icone: 'lapis',
             onTap: () => folhaModelo(context),
           ),
@@ -128,14 +138,17 @@ class _TreinoPageState extends State<TreinoPage> {
           valor: c.selecionada,
           opcoes: [
             for (final l in fila)
-              OpcaoAlternador(l, fila.length > 3 ? l : 'Treino $l'),
+              OpcaoAlternador(
+                l,
+                fila.length > 3 ? l : context.l10n.treinoLetra(l),
+              ),
           ],
           onChanged: c.selecionar,
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
-            'Treino ${c.selecionada}: ${c.treinoAberto!.grupos.map((g) => g.nome).join(' · ')}',
+            '${context.l10n.treinoLetra(c.selecionada!)}: ${c.treinoAberto!.grupos.map((g) => nomeDoGrupo(g.nome)).join(' · ')}',
             textAlign: TextAlign.center,
             style: estiloSub,
           ),
@@ -147,7 +160,7 @@ class _TreinoPageState extends State<TreinoPage> {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                '$feitos de ${visiveis.length} concluídos',
+                context.l10n.feitosDe(feitos, visiveis.length),
                 style: estiloSub,
               ),
             ),
@@ -158,15 +171,14 @@ class _TreinoPageState extends State<TreinoPage> {
               backgroundColor: Cores.borda,
               borderRadius: BorderRadius.circular(8),
             ),
-            if (visiveis.isEmpty)
-              const Vazio('Toque em Editar para adicionar.'),
+            if (visiveis.isEmpty) Vazio(context.l10n.toqueEditar),
             Grade(children: [for (final e in visiveis) _exercicio(c, e)]),
             Revelar(
               visivel: editando,
               child: Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Botao.claro(
-                  'Adicionar exercício',
+                  context.l10n.adicionarExercicio,
                   icone: 'mais',
                   onTap: () => folhaExercicio(context),
                 ),
@@ -181,7 +193,9 @@ class _TreinoPageState extends State<TreinoPage> {
             children: [
               Expanded(
                 child: Text(
-                  d.data == chaveHoje() ? 'Hoje' : porExtenso(d.data),
+                  d.data == chaveHoje()
+                      ? context.l10n.hoje
+                      : porExtenso(d.data),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -247,7 +261,7 @@ class _TreinoPageState extends State<TreinoPage> {
             child: editando
                 ? IconButton.filledTonal(
                     key: const ValueKey('excluir'),
-                    tooltip: 'Excluir ${e.nome}',
+                    tooltip: context.l10n.excluirNome(e.nome),
                     style: IconButton.styleFrom(
                       backgroundColor: const Color(0xFFFDECEB),
                     ),
@@ -256,7 +270,7 @@ class _TreinoPageState extends State<TreinoPage> {
                   )
                 : IconButton.filled(
                     key: const ValueKey('marcar'),
-                    tooltip: 'Concluir ${e.nome}',
+                    tooltip: context.l10n.concluirNome(e.nome),
                     style: IconButton.styleFrom(
                       backgroundColor: feito ? Cores.verde : Cores.verdeClaro,
                     ),

@@ -4,6 +4,7 @@ import '../../../core/di/injector.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comuns.dart';
 import '../../../core/widgets/icone.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Cartão da meta: ao tocar, detalha calorias e macros.
 class MetaCard extends StatefulWidget {
@@ -77,11 +78,11 @@ class _MetaCardState extends State<MetaCard> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Meta do dia${c.kcalTreinoHoje > 0 ? ' · +${c.kcalTreinoHoje} kcal de treino' : ''}',
+                        '${context.l10n.metaDoDia}${c.kcalTreinoHoje > 0 ? context.l10n.metaTreino(c.kcalTreinoHoje) : ''}',
                         style: branco,
                       ),
                     ),
-                    const Text('Detalhes ', style: branco),
+                    Text('${context.l10n.detalhes} ', style: branco),
                     AnimatedRotation(
                       turns: aberto ? .5 : 0,
                       duration: const Duration(milliseconds: 300),
@@ -134,28 +135,28 @@ class _MetaCardState extends State<MetaCard> {
                     child: Column(
                       children: [
                         linha(
-                          'Calorias',
+                          context.l10n.calorias,
                           t.kcal,
                           meta.kcal,
                           'kcal',
                           Colors.white,
                         ),
                         linha(
-                          'Proteína',
+                          context.l10n.proteina,
                           t.proteina,
                           meta.proteina,
                           'g',
                           const Color(0xFFFFD166),
                         ),
                         linha(
-                          'Carboidrato',
+                          context.l10n.carboidrato,
                           t.carbo,
                           meta.carbo,
                           'g',
                           const Color(0xFF8ECBFF),
                         ),
                         linha(
-                          'Gordura',
+                          context.l10n.gordura,
                           t.gordura,
                           meta.gordura,
                           'g',

@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/carregando.dart';
 import '../../../core/widgets/comuns.dart';
 import '../domain/condicoes_aparelho.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Tela de abertura: confere o aparelho e só então mostra [child].
 class SplashPage extends StatefulWidget {
@@ -79,22 +80,22 @@ class _SplashPageState extends State<SplashPage> {
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 28),
-                  if (falhas == null) ...const [
-                    Center(child: Carregando()),
-                    SizedBox(height: 12),
+                  if (falhas == null) ...[
+                    const Center(child: Carregando()),
+                    const SizedBox(height: 12),
                     Text(
-                      'Verificando o aparelho...',
+                      context.l10n.verificandoAparelho,
                       textAlign: TextAlign.center,
                       style: estiloSub,
                     ),
                   ] else ...[
                     for (final falha in falhas) Aviso(falha),
                     const SizedBox(height: 8),
-                    Botao('Tentar de novo', onTap: _verificar),
+                    Botao(context.l10n.tentarDeNovo, onTap: _verificar),
                     if (podeSemRede) ...[
                       const SizedBox(height: 8),
                       Botao(
-                        'Entrar offline',
+                        context.l10n.entrarOffline,
                         cor: Cores.campo,
                         corTexto: Cores.cinza,
                         onTap: () {

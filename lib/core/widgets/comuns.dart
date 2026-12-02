@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'icone.dart';
+import '../l10n/l10n.dart';
 
 const estiloSub = TextStyle(fontSize: 12, color: Cores.cinza, height: 1.5);
 
@@ -70,7 +71,7 @@ class BotaoEditar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Botao(
-    editando ? 'Pronto' : 'Editar',
+    editando ? context.l10n.pronto : context.l10n.editar,
     icone: editando ? 'ok' : 'lapis',
     cor: editando ? Cores.verde : Cores.verdeClaro,
     corTexto: editando ? Colors.white : Cores.verde,
@@ -237,7 +238,7 @@ class TituloComVoltar extends StatelessWidget {
   Widget build(BuildContext context) => Titulo(
     texto,
     acao: Botao.claro(
-      'Voltar',
+      context.l10n.voltar,
       icone: 'voltar',
       compacto: true,
       onTap: () => Navigator.of(context).pop(),
@@ -561,9 +562,9 @@ class SelosMacros extends StatelessWidget {
     spacing: 5,
     runSpacing: 4,
     children: [
-      _selo('P $p', 0xFFFFF1CC, 0xFF7A5600),
-      _selo('C $c', 0xFFDCEEFF, 0xFF14528A),
-      _selo('G $g', 0xFFFFE3E0, 0xFF9B342B),
+      _selo('${context.l10n.seloProteina} $p', 0xFFFFF1CC, 0xFF7A5600),
+      _selo('${context.l10n.seloCarbo} $c', 0xFFDCEEFF, 0xFF14528A),
+      _selo('${context.l10n.seloGordura} $g', 0xFFFFE3E0, 0xFF9B342B),
     ],
   );
 }
@@ -606,7 +607,7 @@ Future<T?> abrirFolha<T>(
                 ),
               ),
               IconButton(
-                tooltip: 'Fechar',
+                tooltip: folha.l10n.fechar,
                 onPressed: () => Navigator.of(folha).pop(),
                 icon: const Text('×', style: TextStyle(fontSize: 22)),
               ),
@@ -654,7 +655,9 @@ class _CampoSenhaState extends State<CampoSenha> {
       errorText: widget.erro,
       hintText: widget.dica,
       suffixIcon: IconButton(
-        tooltip: esconder ? 'Mostrar senha' : 'Ocultar senha',
+        tooltip: esconder
+            ? context.l10n.mostrarSenha
+            : context.l10n.ocultarSenha,
         onPressed: () => setState(() => esconder = !esconder),
         icon: Icone(
           esconder ? 'olho' : 'olho_fechado',

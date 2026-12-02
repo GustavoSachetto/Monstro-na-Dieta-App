@@ -1,4 +1,5 @@
 import '../../../core/utils/texto.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Problema que o modelo deve conhecer (e explicar ao usuário).
 class ErroFerramenta implements Exception {
@@ -95,14 +96,15 @@ extension LeituraDeArgumentos on Argumentos {
   }
 
   String textoDe(String chave) =>
-      textoOpcional(chave) ?? (throw ErroFerramenta('Informe "$chave".'));
+      textoOpcional(chave) ??
+      (throw ErroFerramenta(textos.informeChave(chave)));
 
   double? numeroOpcional(String chave) {
     final v = this[chave];
     if (v == null) return null;
     final n = v is num ? v.toDouble() : lerNumero(v.toString());
     if (n == null || !n.isFinite) {
-      throw ErroFerramenta('"$chave" precisa ser um número.');
+      throw ErroFerramenta(textos.precisaSerNumero(chave));
     }
     return n;
   }
@@ -110,9 +112,10 @@ extension LeituraDeArgumentos on Argumentos {
   /// Número obrigatório dentro de um intervalo.
   double numeroEntre(String chave, num minimo, num maximo) {
     final n =
-        numeroOpcional(chave) ?? (throw ErroFerramenta('Informe "$chave".'));
+        numeroOpcional(chave) ??
+        (throw ErroFerramenta(textos.informeChave(chave)));
     if (n < minimo || n > maximo) {
-      throw ErroFerramenta('"$chave" deve ficar entre $minimo e $maximo.');
+      throw ErroFerramenta(textos.deveFicarEntre(chave, '$minimo', '$maximo'));
     }
     return n;
   }
@@ -135,7 +138,7 @@ T acharPorNome<T>(
   final opcoes = (parecidos.isEmpty ? itens : parecidos).map(nomeDe).join(', ');
   throw ErroFerramenta(
     parecidos.isEmpty
-        ? 'Não achei $tipo "$busca". Existem: $opcoes.'
-        : 'Há mais de um $tipo parecido com "$busca": $opcoes.',
+        ? textos.naoAchei(tipo, busca, opcoes)
+        : textos.maisDeUm(tipo, busca, opcoes),
   );
 }

@@ -40,7 +40,7 @@ class GradeMes extends StatelessWidget {
       padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        for (final d in const ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'])
+        for (final d in iniciaisDaSemana())
           Center(child: Text(d, style: estiloSub)),
         for (var i = 0; i < vazios; i++) const SizedBox(),
         for (var n = 1; n <= dias; n++)

@@ -12,6 +12,8 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
+    # gerado por `flutter gen-l10n`
+    - lib/l10n/app_localizations*.dart
     - android/**
     - ios/**
     - web/**

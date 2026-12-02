@@ -9,6 +9,7 @@ import '../../../refeicoes/domain/refeicao.dart';
 import '../ferramenta.dart';
 import '../prompts.dart';
 import 'fontes.dart';
+import '../../../../core/l10n/l10n.dart';
 
 final _refeicao = texto('Nome da refeição.');
 
@@ -19,7 +20,7 @@ List<FerramentaEscrita> escritas(Fontes f) {
     await f.refeicoes.listar(),
     (r) => r.nome,
     args.textoDe('refeicao'),
-    'refeição',
+    textos.tipoRefeicao,
   );
 
   Future<Alimento> alimentoDe(Argumentos args, String chave) async =>
@@ -27,7 +28,7 @@ List<FerramentaEscrita> escritas(Fontes f) {
         (await f.alimentos.listar()).where((a) => a.ativo),
         (a) => a.nome,
         args.textoDe(chave),
-        'alimento',
+        textos.tipoAlimento,
       );
 
   bool tem(Refeicao r, Alimento a) =>
@@ -42,7 +43,7 @@ List<FerramentaEscrita> escritas(Fontes f) {
       );
 
   String resumo(MetaDieta m) =>
-      '${m.kcal} kcal · P ${m.proteinaG} g · C ${m.carboG} g · G ${m.gorduraG} g';
+      '${m.kcal} kcal · ${textos.resumoMacros(m.proteinaG, m.carboG, m.gorduraG)}';
 
   return [
     FerramentaEscrita(
@@ -53,10 +54,8 @@ List<FerramentaEscrita> escritas(Fontes f) {
       preparar: (args) async {
         final kcal = args.numeroEntre('kcal', 0, 5000).round();
         return Mudanca(
-          kcal == 0 ? 'Remover treino de hoje' : 'Registrar treino',
-          kcal == 0
-              ? 'A meta volta ao normal'
-              : '+$kcal kcal divididas entre as refeições pendentes',
+          kcal == 0 ? textos.removerTreinoHoje : textos.registrarTreino,
+          kcal == 0 ? textos.metaVoltaAoNormal : textos.kcalDivididas(kcal),
           () => f.servicoRefeicoes.salvarTreino(kcal),
         );
       },
@@ -70,12 +69,12 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final r = await refeicaoDe(args);
         final p = await f.servicoRefeicoes.painel();
         if (p.feitas.containsKey(r.id)) {
-          throw ErroFerramenta('${r.nome} já está concluída.');
+          throw ErroFerramenta(textos.jaConcluida(r.nome));
         }
         final kcal = p.plano[r.id]!.fold(0.0, (t, i) => t + i.macros.kcal);
         return Mudanca(
-          'Concluir ${r.nome}',
-          '${kcal.round()} kcal planejadas',
+          textos.concluirNome(r.nome),
+          textos.kcalPlanejadas(kcal.round()),
           () => f.servicoRefeicoes.concluir(r.id!),
         );
       },
@@ -89,11 +88,11 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final r = await refeicaoDe(args);
         final p = await f.servicoRefeicoes.painel();
         if (!p.feitas.containsKey(r.id)) {
-          throw ErroFerramenta('${r.nome} não está concluída.');
+          throw ErroFerramenta(textos.naoConcluida(r.nome));
         }
         return Mudanca(
-          'Desfazer ${r.nome}',
-          'Volta a ficar pendente',
+          textos.desfazerNome(r.nome),
+          textos.voltaPendente,
           () => f.servicoRefeicoes.desfazer(r.id!),
         );
       },
@@ -114,7 +113,7 @@ List<FerramentaEscrita> escritas(Fontes f) {
       preparar: (args) async {
         final nome = args.textoDe('nome');
         if (nome.length > 30) {
-          throw const ErroFerramenta('O nome pode ter até 30 letras.');
+          throw ErroFerramenta(textos.nomeAte30);
         }
         final falha = await f.servicoRefeicoes.validarNome(nome);
         if (falha != null) throw ErroFerramenta(falha);
@@ -122,12 +121,12 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final ativos = (await f.alimentos.listar()).where((a) => a.ativo);
         final escolhidos = [
           for (final n in args['alimentos'] as List? ?? const [])
-            acharPorNome(ativos, (a) => a.nome, '$n', 'alimento'),
+            acharPorNome(ativos, (a) => a.nome, '$n', textos.tipoAlimento),
         ];
         return Mudanca(
-          'Nova refeição: $nome',
+          textos.novaRefeicaoNome(nome),
           [
-            '$pct% da meta',
+            textos.percentualDaMeta(pct),
             if (escolhidos.isNotEmpty) escolhidos.map((a) => a.nome).join(', '),
           ].join(' · '),
           () async {
@@ -150,11 +149,11 @@ List<FerramentaEscrita> escritas(Fontes f) {
       preparar: (args) async {
         final r = await refeicaoDe(args);
         if ((await f.refeicoes.listar()).length <= 1) {
-          throw const ErroFerramenta('Não dá para excluir a única refeição.');
+          throw ErroFerramenta(textos.unicaRefeicao);
         }
         return Mudanca(
-          'Excluir ${r.nome}',
-          'As outras refeições dividem a porcentagem dela',
+          textos.excluirNome(r.nome),
+          textos.outrasDividem,
           () => f.servicoRefeicoes.excluir(r.id!),
         );
       },
@@ -170,9 +169,9 @@ List<FerramentaEscrita> escritas(Fontes f) {
       preparar: (args) async {
         final r = await refeicaoDe(args);
         final a = await alimentoDe(args, 'alimento');
-        if (tem(r, a)) throw ErroFerramenta('${r.nome} já tem ${a.nome}.');
+        if (tem(r, a)) throw ErroFerramenta(textos.jaTem(r.nome, a.nome));
         return Mudanca(
-          'Adicionar em ${r.nome}',
+          textos.adicionarEm(r.nome),
           a.nome,
           () => f.servicoRefeicoes.adicionarAlimento(r.id!, a.id!),
         );
@@ -189,9 +188,9 @@ List<FerramentaEscrita> escritas(Fontes f) {
       preparar: (args) async {
         final r = await refeicaoDe(args);
         final a = await alimentoDe(args, 'alimento');
-        if (!tem(r, a)) throw ErroFerramenta('${r.nome} não tem ${a.nome}.');
+        if (!tem(r, a)) throw ErroFerramenta(textos.naoTem(r.nome, a.nome));
         return Mudanca(
-          'Remover de ${r.nome}',
+          textos.removerDe(r.nome),
           a.nome,
           () => f.servicoRefeicoes.removerAlimento(r.id!, a.id!),
         );
@@ -211,13 +210,13 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final sai = await alimentoDe(args, 'remover');
         final entra = await alimentoDe(args, 'adicionar');
         if (!tem(r, sai)) {
-          throw ErroFerramenta('${r.nome} não tem ${sai.nome}.');
+          throw ErroFerramenta(textos.naoTem(r.nome, sai.nome));
         }
         if (tem(r, entra)) {
-          throw ErroFerramenta('${r.nome} já tem ${entra.nome}.');
+          throw ErroFerramenta(textos.jaTem(r.nome, entra.nome));
         }
         return Mudanca(
-          'Trocar alimento em ${r.nome}',
+          textos.trocarAlimentoEm(r.nome),
           '${sai.nome} → ${entra.nome}',
           () async {
             await f.servicoRefeicoes.adicionarAlimento(r.id!, entra.id!);
@@ -249,10 +248,10 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final existe = (await f.alimentos.listar()).any(
           (a) => a.ativo && semAcento(a.nome) == semAcento(nome),
         );
-        if (existe) throw ErroFerramenta('$nome já está cadastrado.');
+        if (existe) throw ErroFerramenta(textos.jaCadastrado(nome));
         final unidade = Unidade.values.asNameMap()[args.textoDe('unidade')];
         if (unidade == null) {
-          throw const ErroFerramenta('Unidade deve ser g, ml ou unidade.');
+          throw ErroFerramenta(textos.unidadeInvalida);
         }
         final qtd = args.numeroEntre('quantidade_referencia', 0.1, 5000);
         final kcal = args.numeroEntre('kcal', 0, 5000);
@@ -260,8 +259,8 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final c = args.numeroEntre('carbo_g', 0, 1000);
         final g = args.numeroEntre('gordura_g', 0, 1000);
         return Mudanca(
-          'Cadastrar $nome',
-          '${numero(qtd)} ${unidade.name}: ${numero(kcal)} kcal · P ${numero(p)} · C ${numero(c)} · G ${numero(g)}',
+          textos.cadastrarNome(nome),
+          '${numero(qtd)} ${unidade.rotulo}: ${numero(kcal)} kcal · ${textos.seloProteina} ${numero(p)} · ${textos.seloCarbo} ${numero(c)} · ${textos.seloGordura} ${numero(g)}',
           () => f.alimentos.salvar(
             Alimento(
               usuarioId: usuarioLocal,
@@ -307,7 +306,7 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final c = faixa('carbo_g_kg', 0.5, 10);
         final g = faixa('gordura_g_kg', 0.5, 2.5);
         if ([objetivo, biotipo, p, c, g].every((v) => v == null)) {
-          throw const ErroFerramenta('Diga o que mudar na meta.');
+          throw ErroFerramenta(textos.digaOQueMudar);
         }
         final atual = await f.dieta.metaAtual();
         final manual = p != null || c != null || g != null;
@@ -322,7 +321,7 @@ List<FerramentaEscrita> escritas(Fontes f) {
           (await f.dieta.ultimaAvaliacao()).pesoKg,
         );
         return Mudanca(
-          'Atualizar a referência diária',
+          textos.atualizarReferencia,
           '${nova.objetivo.rotulo}: ${resumo(nova)}',
           () => f.dieta.salvarMeta(nova),
         );
@@ -338,8 +337,8 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final anterior = await f.dieta.ultimaAvaliacao();
         final nova = await recalcular(await f.dieta.metaAtual(), peso);
         return Mudanca(
-          'Registrar peso',
-          '${numero(anterior.pesoKg)} → ${numero(peso)} kg · meta ${resumo(nova)}',
+          textos.registrarPeso,
+          textos.pesoMeta(numero(anterior.pesoKg), numero(peso), resumo(nova)),
           () async {
             await f.dieta.salvarAvaliacao(
               Avaliacao(
@@ -367,11 +366,11 @@ List<FerramentaEscrita> escritas(Fontes f) {
           await f.treino.repo.exercicios(),
           (e) => e.nome,
           args.textoDe('exercicio'),
-          'exercício',
+          textos.tipoExercicio,
         );
         final concluido = args['concluido'] != false;
         return Mudanca(
-          concluido ? 'Concluir exercício' : 'Desmarcar exercício',
+          concluido ? textos.concluirExercicio : textos.desmarcarExercicio,
           e.nome,
           () => f.treino.marcar(e.id!, concluido: concluido),
         );
@@ -390,18 +389,21 @@ List<FerramentaEscrita> escritas(Fontes f) {
         final nome = args.textoDe('exercicio');
         final rep = args.textoDe('repeticao');
         if (nome.length > 40 || rep.length > 20) {
-          throw const ErroFerramenta('Nome ou repetição longos demais.');
+          throw ErroFerramenta(textos.nomeOuRepeticaoLongos);
         }
         final letra = args.textoOpcional('treino')?.toUpperCase();
         final treinos = (await f.treino.repo.plano(ativo: true))?.treinos ?? [];
         if (letra != null && !treinos.any((t) => t.letra == letra)) {
           throw ErroFerramenta(
-            'Não existe treino $letra. Há: ${treinos.map((t) => t.letra).join(', ')}.',
+            textos.treinoInexistente(
+              letra,
+              treinos.map((t) => t.letra).join(', '),
+            ),
           );
         }
         return Mudanca(
-          'Adicionar exercício',
-          '$nome · $rep${letra == null ? '' : ' · Treino $letra'}',
+          textos.adicionarExercicio,
+          '$nome · $rep${letra == null ? '' : ' · ${textos.treinoLetra(letra)}'}',
           () => f.treino.adicionar(nome, rep, letra: letra),
         );
       },
@@ -416,10 +418,10 @@ List<FerramentaEscrita> escritas(Fontes f) {
           await f.treino.repo.exercicios(),
           (e) => e.nome,
           args.textoDe('exercicio'),
-          'exercício',
+          textos.tipoExercicio,
         );
         return Mudanca(
-          'Remover exercício',
+          textos.removerExercicio,
           e.nome,
           () => f.treino.repo.excluirExercicio(e.id!),
         );

@@ -1,3 +1,5 @@
+import '../l10n/l10n.dart';
+
 const _acentos = 'áàâãäéèêëíìîïóòôõöúùûüç';
 const _simples = 'aaaaaeeeeiiiiooooouuuuc';
 
@@ -15,13 +17,13 @@ String slug(String texto) =>
         .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
         .replaceAll(RegExp(r'^_|_$'), '');
 
-/// Número sem casas sobrando, com vírgula decimal.
+/// Número sem casas sobrando, com o separador decimal do idioma.
 String numero(num valor, [int casas = 1]) {
   final texto = valor.toStringAsFixed(casas);
   final limpo = texto.contains('.')
       ? texto.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '')
       : texto;
-  return limpo.replaceAll('.', ',');
+  return textos.localeName == 'pt' ? limpo.replaceAll('.', ',') : limpo;
 }
 
 double? lerNumero(String texto) =>

@@ -1,6 +1,18 @@
 import '../../../core/domain/foto.dart';
+import '../../../core/l10n/l10n.dart';
 
-enum Unidade { g, ml, unidade }
+enum Unidade {
+  g,
+  ml,
+  unidade;
+
+  /// Como aparece na tela; no banco e para a IA vale o [name].
+  String get rotulo => this == unidade ? textos.unidadeUn : name;
+}
+
+/// O mesmo a partir do nome gravado.
+String rotuloDaUnidade(String nome) =>
+    Unidade.values.asNameMap()[nome]?.rotulo ?? nome;
 
 class Alimento {
   const Alimento({

@@ -2,10 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/comuns.dart';
 import '../domain/validar_login.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Painel de recuperação de senha. Simulado: nenhum e-mail é enviado.
 Future<void> folhaEsqueciSenha(BuildContext context, String email) =>
-    abrirFolha<void>(context, 'Esqueci a senha', (_) => _EsqueciSenha(email));
+    abrirFolha<void>(
+      context,
+      context.l10n.esqueciSenha,
+      (_) => _EsqueciSenha(email),
+    );
 
 class _EsqueciSenha extends StatefulWidget {
   const _EsqueciSenha(this.email);
@@ -31,21 +36,21 @@ class _EsqueciSenhaState extends State<_EsqueciSenha> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: enviado
         ? [
-            const Aviso(
-              'Pedido registrado. A recuperação ainda é simulada: nenhum '
-              'e-mail foi enviado.',
+            Aviso(context.l10n.recuperacaoSimulada),
+            Botao(
+              context.l10n.fechar,
+              onTap: () => Navigator.of(context).pop(),
             ),
-            Botao('Fechar', onTap: () => Navigator.of(context).pop()),
           ]
         : [
             Campo(
-              'E-mail da conta',
+              context.l10n.emailDaConta,
               controller: email,
-              dica: 'exemplo@gmail.com',
+              dica: context.l10n.exemploEmail,
               erro: erro,
             ),
             Botao(
-              'Enviar link',
+              context.l10n.enviarLink,
               onTap: () => setState(() {
                 erro = erroNoEmail(email.text);
                 enviado = erro == null;

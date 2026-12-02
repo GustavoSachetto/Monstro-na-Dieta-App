@@ -7,6 +7,7 @@ import '../../../core/widgets/comuns.dart';
 import '../domain/passos.dart';
 import 'alvo_do_guia.dart';
 import 'tutorial_controller.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Fundo escurecido, setas no que está sendo explicado e a fala do Tonhão.
 class GuiaTutorial extends StatefulWidget {
@@ -126,7 +127,10 @@ class _GuiaTutorialState extends State<GuiaTutorial>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Passo ${c.indice + 1} de ${passosDoTutorial.length}',
+                      context.l10n.passoDe(
+                        c.indice + 1,
+                        passosDoTutorial.length,
+                      ),
                       style: const TextStyle(
                         color: Cores.laranjaEscuro,
                         fontSize: 11,
@@ -159,7 +163,7 @@ class _GuiaTutorialState extends State<GuiaTutorial>
             children: [
               Expanded(
                 child: Botao(
-                  'Pular',
+                  context.l10n.pular,
                   cor: Cores.campo,
                   corTexto: Cores.cinza,
                   compacto: true,
@@ -169,7 +173,7 @@ class _GuiaTutorialState extends State<GuiaTutorial>
               const SizedBox(width: 8),
               Expanded(
                 child: Botao(
-                  c.ultimo ? 'Começar' : 'Próximo',
+                  c.ultimo ? context.l10n.comecar : context.l10n.proximo,
                   compacto: true,
                   onTap: c.proximo,
                 ),

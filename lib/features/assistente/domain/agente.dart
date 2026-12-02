@@ -4,11 +4,13 @@ import '../../../core/config/ia_config.dart';
 import '../../../core/domain/diario_alteracoes.dart';
 import '../../../core/utils/datas.dart';
 import 'acao_proposta.dart';
+import 'audio.dart';
 import 'ferramenta.dart';
 import 'mensagem_chat.dart';
 import 'modelo_ia.dart';
 import 'prompts.dart';
 import 'resumo_conversa.dart';
+import '../../../core/l10n/l10n.dart';
 
 class RespostaAgente {
   const RespostaAgente(this.texto, [this.proposta]);
@@ -33,7 +35,10 @@ class Agente {
   Iterable<Ferramenta> get ferramentas => _ferramentas.values;
 
   /// A conversa anterior vai como contexto, com a situação das propostas.
-  List<Passo> _contexto(List<MensagemChat> mensagens) {
+  List<Passo> _contexto(
+    List<MensagemChat> mensagens,
+    Map<int, AudioGravado> audios,
+  ) {
     final recentes = mensagens.length > IaConfig.mensagensDeContexto
         ? mensagens.sublist(mensagens.length - IaConfig.mensagensDeContexto)
         : mensagens;
@@ -52,8 +57,10 @@ class Agente {
       final doUsuario = m.autor == Autor.usuario;
       comecou = comecou || doUsuario;
       if (!comecou) continue; // a conversa precisa começar pelo usuário
+      final audio = audios[m.id];
       var conteudo = switch (m.tipo) {
-        TipoMensagem.audio => '(áudio que não pôde ser ouvido)',
+        TipoMensagem.audio =>
+          audio == null ? Prompts.audioAntigo : Prompts.audioAnexado,
         TipoMensagem.foto when m.conteudo.isEmpty => Prompts.fotoSemLegenda,
         _ => m.conteudo,
       };
@@ -65,6 +72,7 @@ class Agente {
             ? _modelo.passoUsuario(
                 conteudo,
                 imagens: enviar.contains(m) ? m.fotos : const [],
+                audios: [?audio],
               )
             : _modelo.passoAssistente(conteudo),
       );
@@ -78,7 +86,8 @@ class Agente {
   Future<RespostaAgente> conversar(
     List<MensagemChat> mensagens, {
     List<ResumoConversa> resumos = const [],
-  }) => _comReserva(() => _conversar(mensagens, resumos));
+    Map<int, AudioGravado> audios = const {},
+  }) => _comReserva(() => _conversar(mensagens, resumos, audios));
 
   /// Condensa um trecho antigo da conversa. Só o texto segue; imagens não.
   Future<String> resumir(List<MensagemChat> trecho) async {
@@ -89,7 +98,7 @@ class Agente {
           m.autor == Autor.usuario ? 'Usuário:' : 'Tonhão:',
           m.conteudo,
           if (m.fotos.isNotEmpty) '(com foto)',
-          if (m.tipo == TipoMensagem.audio) '(áudio não ouvido)',
+          if (m.tipo == TipoMensagem.audio) '(mensagem de voz)',
           if (m.acao case final a?)
             '(proposta: ${a.titulo} — ${a.detalhe}: ${a.status.name})',
         ].join(' '),
@@ -102,7 +111,7 @@ class Agente {
       ),
     );
     final texto = semAnotacoes(resposta.texto);
-    if (texto.isEmpty) throw const ErroIa(Prompts.semResposta);
+    if (texto.isEmpty) throw ErroIa(Prompts.semResposta);
     return texto;
   }
 
@@ -120,13 +129,14 @@ class Agente {
   Future<RespostaAgente> _conversar(
     List<MensagemChat> mensagens,
     List<ResumoConversa> resumos,
+    Map<int, AudioGravado> audios,
   ) async {
     // o que já foi resumido não segue de novo na íntegra
     final ate = resumos.isEmpty ? 0 : resumos.last.ateMensagemId;
     final entrada = _contexto([
       for (final m in mensagens)
         if ((m.id ?? 0) > ate) m,
-    ]);
+    ], audios);
     // a situação das propostas vai aqui, e não no histórico: no meio das
     // falas, o modelo copiava a anotação para a resposta
     final propostasAnteriores = [
@@ -221,9 +231,7 @@ class Agente {
       for (final item in acao.itens) {
         final ferramenta = _ferramentas[item.tipo];
         if (ferramenta is! FerramentaEscrita) {
-          throw const ErroFerramenta(
-            'Essa proposta é antiga e não pode mais ser aplicada.',
-          );
+          throw ErroFerramenta(textos.propostaAntiga);
         }
         final mudanca = await ferramenta.preparar(item.argumentos);
         await mudanca.aplicar();
@@ -238,7 +246,7 @@ class Agente {
 
   Future<void> desfazer(AcaoProposta acao) async {
     if (_diario == null || acao.desfazer.isEmpty) {
-      throw const ErroFerramenta('Essa mudança não pode ser desfeita.');
+      throw ErroFerramenta(textos.naoPodeDesfazer);
     }
     await _diario.desfazer(acao.desfazer);
   }

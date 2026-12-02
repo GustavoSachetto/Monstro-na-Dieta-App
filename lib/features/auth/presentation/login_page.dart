@@ -9,6 +9,7 @@ import '../../../core/widgets/versao.dart';
 import '../domain/validar_login.dart';
 import 'cadastro_page.dart';
 import 'esqueci_senha.dart';
+import '../../../core/l10n/l10n.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -71,7 +72,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      const Rotulo('E-mail'),
+                      Rotulo(context.l10n.email),
                       TextField(
                         key: const Key('email'),
                         controller: email,
@@ -80,11 +81,11 @@ class _LoginPageState extends State<LoginPage> {
                         autofillHints: const [AutofillHints.email],
                         decoration: InputDecoration(
                           errorText: erroEmail,
-                          hintText: 'exemplo@gmail.com',
+                          hintText: context.l10n.exemploEmail,
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Rotulo('Senha'),
+                      Rotulo(context.l10n.senha),
                       CampoSenha(
                         key: const Key('senha'),
                         controller: senha,
@@ -98,14 +99,17 @@ class _LoginPageState extends State<LoginPage> {
                         child: TextButton(
                           onPressed: () =>
                               folhaEsqueciSenha(context, email.text.trim()),
-                          child: const Text('Esqueci a senha'),
+                          child: Text(context.l10n.esqueciSenha),
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Botao('Entrar', onTap: auth.entrando ? null : _entrar),
+                      Botao(
+                        context.l10n.entrar,
+                        onTap: auth.entrando ? null : _entrar,
+                      ),
                       const SizedBox(height: 8),
                       Botao.claro(
-                        'Criar conta',
+                        context.l10n.criarConta,
                         onTap: auth.entrando
                             ? null
                             : () => Navigator.of(context).push(
@@ -114,16 +118,18 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               ),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Row(
                           children: [
-                            Expanded(child: Divider(color: Cores.borda)),
+                            const Expanded(child: Divider(color: Cores.borda)),
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              child: Text('ou', style: estiloSub),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Text(context.l10n.ou, style: estiloSub),
                             ),
-                            Expanded(child: Divider(color: Cores.borda)),
+                            const Expanded(child: Divider(color: Cores.borda)),
                           ],
                         ),
                       ),
@@ -144,10 +150,10 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         child: auth.entrando
                             ? const Carregando(largura: 80)
-                            : const Row(
+                            : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
+                                  const Text(
                                     'G',
                                     style: TextStyle(
                                       color: Color(0xFF4285F4),
@@ -155,11 +161,13 @@ class _LoginPageState extends State<LoginPage> {
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                  SizedBox(width: 10),
-                                  Text(
-                                    'Continuar com o Google',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
+                                  const SizedBox(width: 10),
+                                  Flexible(
+                                    child: Text(
+                                      context.l10n.continuarGoogle,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                 ],

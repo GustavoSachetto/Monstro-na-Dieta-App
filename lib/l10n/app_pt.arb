@@ -1,0 +1,924 @@
+{
+  "@@locale": "pt",
+  "salvar": "Salvar",
+  "voltar": "Voltar",
+  "fechar": "Fechar",
+  "editar": "Editar",
+  "pronto": "Pronto",
+  "excluir": "Excluir",
+  "cancelar": "Cancelar",
+  "hoje": "Hoje",
+  "ontem": "Ontem",
+  "proximo": "Próximo",
+  "nome": "Nome",
+  "enviar": "Enviar",
+  "escrevaMensagem": "Escreva sua mensagem",
+  "semMedidas": "Sem medidas",
+  "mostrarSenha": "Mostrar senha",
+  "ocultarSenha": "Ocultar senha",
+  "carregando": "Carregando",
+  "contagemDe": "{atual} de {total}",
+  "@contagemDe": {
+    "placeholders": {
+      "atual": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sobreOApp": "Sobre o app",
+  "versao": "Versão {versao}",
+  "@versao": {
+    "placeholders": {
+      "versao": {
+        "type": "String"
+      }
+    }
+  },
+  "internetReconectada": "Internet reconectada!",
+  "internetDesconectada": "Internet desconectada.",
+  "menuTreino": "Treino",
+  "menuUtensilios": "Utensílios",
+  "menuRefeicoes": "Refeições",
+  "menuAlimentos": "Alimentos",
+  "menuConfig": "Config",
+  "falarComTonhao": "Falar com o Tonhão",
+  "tonhaoPrecisaInternet": "O Tonhão precisa de internet.",
+  "configuracoes": "Configurações",
+  "dieta": "Dieta",
+  "conta": "Conta",
+  "idioma": "Idioma",
+  "idade": "Idade",
+  "sexo": "Sexo",
+  "masculino": "Masculino",
+  "feminino": "Feminino",
+  "dataUltimaAvaliacao": "Data da última avaliação",
+  "alturaCm": "Altura (cm)",
+  "pesoAtual": "Peso atual",
+  "pesoObjetivo": "Peso objetivo",
+  "calendarioLegenda": "Verde forte: cumprido · verde claro: parcial",
+  "diasCumpridos": "{n, plural, =1{1 dia cumprido} other{{n} dias cumpridos}} no mês",
+  "@diasCumpridos": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "diasDeTreino": "{n, plural, =1{1 dia de treino} other{{n} dias de treino}} no mês",
+  "@diasDeTreino": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "proteina": "Proteína",
+  "carboidrato": "Carboidrato",
+  "gordura": "Gordura",
+  "calorias": "Calorias",
+  "referenciaDiaria": "Referência diária",
+  "objetivo": "Objetivo",
+  "biotipo": "Biotipo",
+  "naoAlteraCustomizada": " Não altera a meta customizada.",
+  "caloriasPorDia": "Calorias por dia",
+  "calculadoCom": "calculado com {peso} kg · {sexo}",
+  "@calculadoCom": {
+    "placeholders": {
+      "peso": {
+        "type": "String"
+      },
+      "sexo": {
+        "type": "String"
+      }
+    }
+  },
+  "objetivoMassa": "Ganho de massa",
+  "objetivoGordura": "Perda de gordura",
+  "objetivoCustom": "Customizada",
+  "biotipoEcto": "Ectomorfo",
+  "biotipoMeso": "Mesomorfo",
+  "biotipoEndo": "Endomorfo",
+  "dicaEcto": "Magro, com dificuldade de ganhar peso: +1 g/kg de carboidrato.",
+  "dicaMeso": "Atlético, ganha e perde peso com facilidade: sem ajuste.",
+  "dicaEndo": "Acumula gordura com facilidade: -0,5 g/kg de carboidrato.",
+  "treineiMalucao": "Treinei malucão",
+  "kcalParaRepor": "+{kcal} kcal para repor hoje · toque para ajustar",
+  "@kcalParaRepor": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "informeCaloriasGastas": "informe as calorias gastas",
+  "todasConcluidas": "Todas as refeições de hoje já foram concluídas. Para repor, adicione uma nova refeição.",
+  "caloriasGastasHoje": "Calorias gastas hoje (kcal)",
+  "reporNoDia": "Repor no dia",
+  "valorEntre1e5000": "Informe um valor entre 1 e 5000.",
+  "removerTreinoHoje": "Remover treino de hoje",
+  "refeicoes": "Refeições",
+  "novaRefeicao": "Nova refeição",
+  "porcentagemDaMetaDoDia": "Porcentagem da meta do dia",
+  "adicionarEm": "Adicionar em {nome}",
+  "@adicionarEm": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "buscarAlimento": "Buscar alimento",
+  "nenhumAlimentoEncontrado": "Nenhum alimento encontrado.",
+  "quantidadeEm": "Quantidade ({unidade})",
+  "@quantidadeEm": {
+    "placeholders": {
+      "unidade": {
+        "type": "String"
+      }
+    }
+  },
+  "salvarQuantidade": "Salvar quantidade",
+  "quantidadeInvalida": "Informe uma quantidade válida.",
+  "voltarAoAutomatico": "Voltar ao automático",
+  "semVolumeMedido": "Esse alimento ainda não tem volume medido. Cadastre-o com as fotos com a trena.",
+  "cadastreUmaColher": "Cadastre uma colher em Utensílios.",
+  "colherRasa": "Colher rasa, valor aproximado.",
+  "pedirAoTonhao": "Pedir ao Tonhão",
+  "perguntaColheres": "Quantas colheres são {quantidade} {unidade} de {alimento}?",
+  "@perguntaColheres": {
+    "placeholders": {
+      "quantidade": {
+        "type": "String"
+      },
+      "unidade": {
+        "type": "String"
+      },
+      "alimento": {
+        "type": "String"
+      }
+    }
+  },
+  "menosDeMeia": "menos de ½",
+  "percentualDaMeta": "{pct}% da meta",
+  "@percentualDaMeta": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "extraTreino": " · +{kcal} kcal treino",
+  "@extraTreino": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "concluida": "Concluída",
+  "concluir": "Concluir",
+  "excluirPergunta": "Excluir?",
+  "desfazerVoltarPlanejado": "Desfazer e voltar ao planejado",
+  "comiFora": "Comi fora",
+  "adicionarAlimento": "Adicionar alimento",
+  "subir": "Subir {nome}",
+  "@subir": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "descer": "Descer {nome}",
+  "@descer": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "nenhumAlimentoEscolhido": "Nenhum alimento escolhido.",
+  "colAlimento": "ALIMENTO",
+  "colProteina": "PROT",
+  "colCarbo": "CARB",
+  "colGordura": "GORD",
+  "colKcal": "KCAL",
+  "remover": "Remover {nome}",
+  "@remover": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "total": "Total",
+  "metaDoDia": "Meta do dia",
+  "metaTreino": " · +{kcal} kcal de treino",
+  "@metaTreino": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "detalhes": "Detalhes",
+  "foraDeCasa": "{nome} fora de casa",
+  "@foraDeCasa": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "estimandoPrato": "Estimando o prato usando sua mão como referência...",
+  "exemploPrato": "Exemplo da POC: estes itens não são lidos da sua foto. Ajuste as quantidades.",
+  "pesoTotalPrato": "Peso total do prato (g)",
+  "estimado": "Estimado: {peso}",
+  "@estimado": {
+    "placeholders": {
+      "peso": {
+        "type": "int"
+      }
+    }
+  },
+  "soAComida": "Só a comida, sem o prato, como na balança do por quilo.",
+  "menosItem": "Menos {nome}",
+  "@menosItem": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "maisItem": "Mais {nome}",
+  "@maisItem": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "substituirRefeicao": "Substituir {nome}",
+  "@substituirRefeicao": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "pratoTutu": "Tutu de feijão",
+  "pratoOvo": "Ovo frito",
+  "pratoCouve": "Couve refogada",
+  "pratoLinguica": "Linguiça",
+  "pratoCostelinha": "Costelinha",
+  "pratoTorresmo": "Torresmo",
+  "pratoMandioca": "Mandioca frita",
+  "deNomeARefeicao": "Dê um nome à refeição.",
+  "refeicaoRepetida": "Já existe uma refeição com esse nome.",
+  "alimentos": "Alimentos",
+  "novoAlimento": "Novo alimento",
+  "editarAlimento": "Editar alimento",
+  "unidadeUn": "unidade",
+  "preenchaAlimento": "Preencha nome, quantidade e valores nutricionais.",
+  "alimentoRepetido": "Já existe um alimento com esse nome.",
+  "iaMediu": "IA mediu: {c} × {l} × {a} cm (valores fictícios nesta POC).",
+  "@iaMediu": {
+    "placeholders": {
+      "c": {
+        "type": "String"
+      },
+      "l": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "valoresRotulo": "Valores do rótulo: exemplo fixo nesta POC, não vêm da sua foto.",
+  "confiraValores": "Confira os valores (sem rótulo, preencha à mão)",
+  "quantidadeReferencia": "Quantidade de referência",
+  "unidadeDeMedida": "Unidade de medida",
+  "carboidratoG": "Carboidrato (g)",
+  "gorduraG": "Gordura (g)",
+  "proteinaG": "Proteína (g)",
+  "caloriaKcal": "Caloria (kcal)",
+  "seloProteina": "P",
+  "seloCarbo": "C",
+  "seloGordura": "G",
+  "resumoMacros": "P {p} g · C {c} g · G {g} g",
+  "@resumoMacros": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      },
+      "c": {
+        "type": "int"
+      },
+      "g": {
+        "type": "int"
+      }
+    }
+  },
+  "utensilios": "Utensílios",
+  "recipientes": "Recipientes",
+  "colheres": "Colheres",
+  "buscarColher": "Buscar colher",
+  "buscarRecipiente": "Buscar recipiente",
+  "novaColher": "Nova colher",
+  "novoRecipiente": "Novo recipiente",
+  "nadaEncontrado": "Nada encontrado.",
+  "gramasDeAgua": "{g} g de água",
+  "@gramasDeAgua": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      }
+    }
+  },
+  "editarColher": "Editar colher",
+  "editarRecipiente": "Editar recipiente",
+  "iaAnalisando": "IA analisando as fotos...",
+  "iaMediuBalanca": "IA mediu: {c} × {l} × {a} cm (valores fictícios nesta POC). Peso lido na balança: exemplo fixo, confira abaixo.",
+  "@iaMediuBalanca": {
+    "placeholders": {
+      "c": {
+        "type": "String"
+      },
+      "l": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "capacidadeMl": "Capacidade (ml)",
+  "pesoDaAgua": "Peso da água na balança (g)",
+  "comprimentoCm": "Comprimento (cm)",
+  "larguraCm": "Largura (cm)",
+  "deUmNome": "Dê um nome",
+  "informeNomeCapacidade": "Informe o nome e a capacidade.",
+  "treino": "Treino",
+  "meuTreino": "Meu treino",
+  "maquinas": "Máquinas",
+  "novaMaquina": "Nova máquina",
+  "fotografarMaquina": "Fotografar máquina",
+  "nenhumaMaquina": "Nenhuma máquina no catálogo.",
+  "modeloAjustar": "Modelo de treino: {letras} · Ajustar",
+  "@modeloAjustar": {
+    "placeholders": {
+      "letras": {
+        "type": "String"
+      }
+    }
+  },
+  "treinoLetra": "Treino {letra}",
+  "@treinoLetra": {
+    "placeholders": {
+      "letra": {
+        "type": "String"
+      }
+    }
+  },
+  "feitosDe": "{feitos} de {total} concluídos",
+  "@feitosDe": {
+    "placeholders": {
+      "feitos": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "toqueEditar": "Toque em Editar para adicionar.",
+  "adicionarExercicio": "Adicionar exercício",
+  "excluirNome": "Excluir {nome}",
+  "@excluirNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "concluirNome": "Concluir {nome}",
+  "@concluirNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "novoExercicio": "Novo exercício",
+  "exercicio": "Exercício",
+  "repeticao": "Repetição",
+  "preenchaExercicio": "Preencha o exercício e a repetição.",
+  "modeloDeTreino": "Modelo de treino",
+  "toqueNaLetra": "Toque na letra para mudar o grupo de treino.",
+  "cadastreMaquinas": "Cadastre as máquinas na aba Máquinas para separar o treino.",
+  "substituirTreino": "Substituir o treino atual? Toque de novo",
+  "separarTreino": "Separar meu treino",
+  "queMaquina": "Que máquina é essa?",
+  "exemploMaquina": "Exemplo da POC: o nome sugerido não vem da foto. Confirme ou escolha outro.",
+  "grupoMuscular": "Grupo muscular",
+  "adicionarAoCatalogo": "Adicionar ao catálogo",
+  "deNomeAMaquina": "Dê um nome à máquina.",
+  "maquinaRepetida": "Essa máquina já está no catálogo.",
+  "grupoPeito": "Peito",
+  "grupoCostas": "Costas",
+  "grupoPernas": "Pernas",
+  "grupoOmbro": "Ombro",
+  "grupoBiceps": "Bíceps",
+  "grupoTriceps": "Tríceps",
+  "grupoAbdomen": "Abdômen",
+  "naoAbriuCamera": "Não foi possível abrir a câmera. Use a galeria.",
+  "passoDe": "Passo {atual} de {total}",
+  "@passoDe": {
+    "placeholders": {
+      "atual": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "vamosLa": "Vamos lá",
+  "usarDaGaleria": "Usar da galeria",
+  "cadastrarSemFoto": "Cadastrar sem foto",
+  "ficouBoa": "Ficou boa?",
+  "tirarOutra": "Tirar outra",
+  "usarFoto": "Usar foto",
+  "tirarFoto": "Tirar foto",
+  "pularFoto": "Pular esta foto",
+  "naoTemRotulo": "Não tem rótulo",
+  "naoPrecisoMedir": "Não preciso medir",
+  "fotoDeFrente": "Foto de frente",
+  "fotoNaDiagonal": "Foto na diagonal",
+  "deCimaComTrena": "De cima, com a trena",
+  "deLadoTrenaEmPe": "De lado, com a trena em pé",
+  "baseNaMesa": "Base na mesa, trena em pé ao lado",
+  "numeroNoTracejado": "Número do visor dentro do tracejado",
+  "recipienteFrenteMini": "Centralize o recipiente no tracejado",
+  "recipienteFrente": "Esta é uma foto de representação do recipiente, para você identificá-lo depois. Fotografe de frente.",
+  "recipienteDiagonalMini": "Encaixe o recipiente no tracejado",
+  "recipienteDiagonal": "Ainda para identificação: incline o celular e mostre o recipiente na diagonal, se possível.",
+  "recipienteCimaMini": "Recipiente no centro, trena junto à borda",
+  "recipienteCima": "Agora é para medir. Coloque a trena ao lado do recipiente e fotografe de cima, com os números legíveis.",
+  "recipienteLado": "Deixe a trena em pé ao lado do recipiente e fotografe na altura dele, para a IA medir a altura.",
+  "recipienteBalancaTitulo": "Cheio de água, na balança",
+  "recipienteBalanca": "Zere a balança com o recipiente vazio, encha de água e fotografe o visor mostrando o peso.",
+  "colherFrenteMini": "Centralize a colher no tracejado",
+  "colherFrente": "Esta é uma foto de representação da colher, para você identificá-la depois.",
+  "colherDiagonalMini": "Encaixe a colher no tracejado",
+  "colherDiagonal": "Ainda para identificação: incline o celular e mostre a colher na diagonal, se possível.",
+  "colherCimaMini": "Trena ao lado, do cabo à ponta",
+  "colherCima": "Agora é para medir. Coloque a trena ao lado da colher e fotografe de cima, com os números legíveis.",
+  "colherLadoMini": "Colher na mesa, trena em pé ao lado",
+  "colherLado": "Deixe a trena em pé ao lado da colher e fotografe na altura dela, para a IA medir a profundidade.",
+  "colherBalancaTitulo": "Cheia de água, na balança",
+  "colherBalanca": "Zere a balança com a colher vazia, encha de água até a borda e fotografe o visor.",
+  "alimentoFotoTitulo": "Foto do alimento",
+  "alimentoFotoMini": "Centralize o alimento no tracejado",
+  "alimentoFoto": "Foto de representação, para você identificar o alimento na lista.",
+  "tabelaNutricional": "Tabela nutricional",
+  "tabelaMini": "Tabela inteira dentro do tracejado",
+  "tabelaTexto": "Fotografe a tabela nutricional de frente, sem reflexos, para a IA preencher os valores.",
+  "porcaoCimaMini": "Alimento no centro, trena junto à borda",
+  "porcaoCima": "Coloque a porção de referência com a trena ao lado e fotografe de cima.",
+  "porcaoLado": "Deixe a trena em pé ao lado da porção e fotografe na altura dela.",
+  "pratoTitulo": "Seu prato e sua mão",
+  "pratoMini": "Prato no círculo, mão aberta ao lado",
+  "pratoTexto": "Fotografe o prato de cima, com a sua mão aberta ao lado, na mesma altura. Ela serve de referência de tamanho.",
+  "maquinaTitulo": "Foto da máquina",
+  "maquinaMini": "A máquina inteira dentro do tracejado",
+  "maquinaTexto": "Fotografe a máquina inteira, de frente ou na diagonal, para ela entrar no catálogo da sua academia.",
+  "email": "E-mail",
+  "exemploEmail": "exemplo@gmail.com",
+  "senha": "Senha",
+  "emailInvalido": "Informe um e-mail válido.",
+  "senhaCurta": "A senha precisa ter ao menos 4 caracteres.",
+  "informeSeuNome": "Informe seu nome.",
+  "senhasNaoConferem": "As senhas não conferem.",
+  "aceiteOsTermos": "Leia e aceite os termos para criar a conta.",
+  "criarConta": "Criar conta",
+  "seuNome": "Seu nome",
+  "repitaSenha": "Repita a senha",
+  "alterarSenha": "Alterar senha",
+  "senhaAlterada": "Senha alterada (simulação: nada é guardado).",
+  "sairDaConta": "Sair da conta",
+  "querSair": "Quer mesmo sair? Seus dados continuam salvos neste aparelho.",
+  "simSair": "Sim, sair",
+  "conectadoGoogle": "Conectado com o Google",
+  "duvidasOuSugestoes": "Dúvidas ou sugestões",
+  "reverTutorial": "Rever tutorial",
+  "novaSenha": "Nova senha",
+  "repitaNovaSenha": "Repita a nova senha",
+  "esqueciSenha": "Esqueci a senha",
+  "recuperacaoSimulada": "Pedido registrado. A recuperação ainda é simulada: nenhum e-mail foi enviado.",
+  "emailDaConta": "E-mail da conta",
+  "enviarLink": "Enviar link",
+  "entrar": "Entrar",
+  "ou": "ou",
+  "continuarGoogle": "Continuar com o Google",
+  "termosDeUso": "Termos de uso",
+  "liEAceito": "Li e aceito",
+  "liEAceitoOs": "Li e aceito os ",
+  "incluindoUsoDados": ", incluindo o uso dos meus dados e o envio de mensagens, fotos e áudios do chat à IA.",
+  "semConexaoInternet": "Sem conexão com a internet.",
+  "poucoEspaco": "Pouco espaço: libere pelo menos {minimo} MB (há {livre} MB).",
+  "@poucoEspaco": {
+    "placeholders": {
+      "minimo": {
+        "type": "int"
+      },
+      "livre": {
+        "type": "int"
+      }
+    }
+  },
+  "memoriaInsuficiente": "Memória insuficiente: o app precisa de um aparelho com 2 GB de RAM ou mais.",
+  "verificandoAparelho": "Verificando o aparelho...",
+  "tentarDeNovo": "Tentar de novo",
+  "entrarOffline": "Entrar offline",
+  "suporteSaudacao": "Oi! Mande sua dúvida ou sugestão por aqui.",
+  "suporteResposta": "Anotado! O suporte ainda é simulado: a mensagem fica só neste aparelho.",
+  "guia1Titulo": "Primeiro: quem é você, monstro?",
+  "guia1Texto": "Em Config, no lado Conta, informe nome, idade, sexo, altura, peso atual, peso objetivo e a data da avaliação. É com isso que a dieta é calculada.",
+  "guia2Titulo": "Biotipo e meta",
+  "guia2Texto": "Em Config, no lado Dieta, vá até Referência diária. Escolha o objetivo (ganho de massa, perda de gordura ou customizada) e o seu tipo de corpo: ectomorfo, mesomorfo ou endomorfo. As calorias mudam na hora.",
+  "guia3Titulo": "Seus alimentos",
+  "guia3Texto": "Em Alimentos, toque em Novo alimento para cadastrar o que você come. Confira os valores antes de salvar. Para mudar um, toque nele e em Editar.",
+  "guia4Titulo": "Recipientes e colheres",
+  "guia4Texto": "Em Utensílios, cadastre seus potes, marmitas e colheres. Com eles dá para medir a comida em colheradas, sem balança toda hora.",
+  "guia5Titulo": "Treino, se você treina",
+  "guia5Texto": "Em Treino ficam seus exercícios por dia, com exemplos. Toque em Editar para ajustar e marque o que fizer. Não treina? Pode seguir em frente.",
+  "guia6Titulo": "Refeições e eu, o Tonhão",
+  "guia6Texto": "Em Refeições, toque num alimento para mudar a quantidade, use Editar para montar e ordenar, e Concluir quando comer. Precisando, me chame no botão redondo: tiro dúvidas e ajusto o app com você. Bora!",
+  "pular": "Pular",
+  "comecar": "Começar",
+  "segureMicrofone": "Segure o microfone para gravar.",
+  "libereMicrofone": "Libere o microfone para gravar áudio.",
+  "naoGravou": "Não consegui gravar o áudio.",
+  "limiteFotos": "Dá para mandar até {limite} fotos de cada vez.",
+  "@limiteFotos": {
+    "placeholders": {
+      "limite": {
+        "type": "int"
+      }
+    }
+  },
+  "enviarFotos": "Enviar fotos",
+  "escolherDaGaleria": "Escolher da galeria",
+  "fiqueiComPrimeiras": "Fiquei com as {limite} primeiras.",
+  "@fiqueiComPrimeiras": {
+    "placeholders": {
+      "limite": {
+        "type": "int"
+      }
+    }
+  },
+  "naoAbriuFoto": "Não consegui abrir a foto.",
+  "falaPensa": "Hmm, deixa eu ver...",
+  "falaFlex": "ISSO, MONSTRO!",
+  "falaNormal": "Bora treinar a dieta!",
+  "nivel": "Nível {n}",
+  "@nivel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "xpPorRefeicao": "{xp}/100 XP · +10 por refeição concluída",
+  "@xpPorRefeicao": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "pausarAudio": "Pausar áudio",
+  "ouvirAudio": "Ouvir áudio",
+  "naoTocouAudio": "Não consegui tocar esse áudio.",
+  "acaoProposta": "AÇÃO PROPOSTA",
+  "verDetalhes": "Ver detalhes",
+  "aplicar": "Aplicar",
+  "aplicado": "Aplicado",
+  "voltarAtras": "Voltar atrás",
+  "desfeitoStatus": "Desfeito",
+  "naoAplicado": "Não aplicado",
+  "cancelado": "Cancelado",
+  "detalhesDaProposta": "Detalhes da proposta",
+  "removerFoto": "Remover foto {n}",
+  "@removerFoto": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "enviarFoto": "Enviar foto",
+  "legendaOpcional": "Legenda (opcional)",
+  "gravarAudio": "Gravar áudio",
+  "arrasteCadeado": "‹ arraste até o cadeado",
+  "limite10Minutos": "Limite de 10 minutos",
+  "pausado": "Pausado",
+  "gravando": "Gravando",
+  "descartarAudio": "Descartar áudio",
+  "continuarGravacao": "Continuar gravação",
+  "pausarGravacao": "Pausar gravação",
+  "enviarAudio": "Enviar áudio",
+  "naoAplicouMudanca": "Não consegui aplicar essa mudança.",
+  "tonhaoSaudacao": "Fala, monstro! Sou o Tonhão. Me pergunta sobre sua dieta e seu treino, ou pede pra eu ajustar alguma coisa.",
+  "tonhaoPreparei": "Preparei, é só confirmar aqui embaixo.",
+  "tonhaoSemResposta": "Me enrolei nessa, monstro. Pode pedir de um jeito mais direto?",
+  "tonhaoSemChave": "Ainda estou sem cérebro: falta a chave do Gemini. Preencha GEMINI_API_KEY no arquivo .env e rode o app de novo.",
+  "tonhaoChaveInvalida": "A chave do Gemini foi recusada. Confira o valor no .env.",
+  "tonhaoLimite": "Passei do limite de uso do Gemini. Espera um pouco e tenta de novo.",
+  "tonhaoSemConexao": "Não consegui falar com o Gemini. Confira a internet e tenta de novo.",
+  "tonhaoSobrecarregado": "O Gemini está lotado agora, em todos os modelos que tentei. Espera um pouco e manda de novo.",
+  "tonhaoFalha": "O Gemini não respondeu direito agora. Tenta de novo daqui a pouco.",
+  "tonhaoErroStatus": "{mensagem} (erro {status})",
+  "@tonhaoErroStatus": {
+    "placeholders": {
+      "mensagem": {
+        "type": "String"
+      },
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "tonhaoFeito": "Feito, monstro!",
+  "tonhaoDesfeito": "Voltei como estava antes.",
+  "tonhaoNaoDesfez": "Não consegui voltar: esses dados já mudaram de outro jeito.",
+  "sugestaoMeta": "Quanto falta pra bater a meta?",
+  "sugestaoColheres": "Quantas colheres de arroz no almoço?",
+  "sugestaoTreinei": "Treinei e gastei 500 kcal",
+  "sugestaoTroca": "Troque o arroz do almoço por macarrão",
+  "sugestaoProximoTreino": "Qual é o meu próximo treino?",
+  "lembretePrimeiraTitulo": "Acorda, monstro! 💪",
+  "lembretePrimeiraTexto": "{refeicao} na mesa. Monstro em jejum não cresce, bora!",
+  "@lembretePrimeiraTexto": {
+    "placeholders": {
+      "refeicao": {
+        "type": "String"
+      }
+    }
+  },
+  "lembreteUltimaTitulo": "Última do dia, monstro! 🌙",
+  "lembreteUltimaTexto": "Fecha com chave de ouro: {refeicao}. Depois marca lá que eu quero ver.",
+  "@lembreteUltimaTexto": {
+    "placeholders": {
+      "refeicao": {
+        "type": "String"
+      }
+    }
+  },
+  "lembreteBoraTitulo": "Bora comer, monstro! 🍗",
+  "lembreteBoraTexto": "Chegou a hora: {refeicao}. Sem furar a dieta, hein!",
+  "@lembreteBoraTexto": {
+    "placeholders": {
+      "refeicao": {
+        "type": "String"
+      }
+    }
+  },
+  "lembreteShapeTitulo": "Olha o shape! 🔥",
+  "lembreteShapeTexto": "{refeicao} esperando por você. Marca como concluída que vale +10 XP.",
+  "@lembreteShapeTexto": {
+    "placeholders": {
+      "refeicao": {
+        "type": "String"
+      }
+    }
+  },
+  "lembreteCobrarTitulo": "Tonhão passando pra cobrar 👀",
+  "lembreteCobrarTexto": "E aí, já bateu o prato? {refeicao} agora, sem desculpa!",
+  "@lembreteCobrarTexto": {
+    "placeholders": {
+      "refeicao": {
+        "type": "String"
+      }
+    }
+  },
+  "canalLembretes": "Horários das refeições",
+  "canalLembretesDescricao": "O Tonhão avisa a hora de comer",
+  "mudancas": "{n} mudanças",
+  "@mudancas": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "informeChave": "Informe \"{chave}\".",
+  "@informeChave": {
+    "placeholders": {
+      "chave": {
+        "type": "String"
+      }
+    }
+  },
+  "precisaSerNumero": "\"{chave}\" precisa ser um número.",
+  "@precisaSerNumero": {
+    "placeholders": {
+      "chave": {
+        "type": "String"
+      }
+    }
+  },
+  "deveFicarEntre": "\"{chave}\" deve ficar entre {minimo} e {maximo}.",
+  "@deveFicarEntre": {
+    "placeholders": {
+      "chave": {
+        "type": "String"
+      },
+      "minimo": {
+        "type": "String"
+      },
+      "maximo": {
+        "type": "String"
+      }
+    }
+  },
+  "naoAchei": "Não achei {tipo} \"{busca}\". Existem: {opcoes}.",
+  "@naoAchei": {
+    "placeholders": {
+      "tipo": {
+        "type": "String"
+      },
+      "busca": {
+        "type": "String"
+      },
+      "opcoes": {
+        "type": "String"
+      }
+    }
+  },
+  "maisDeUm": "Há mais de um {tipo} parecido com \"{busca}\": {opcoes}.",
+  "@maisDeUm": {
+    "placeholders": {
+      "tipo": {
+        "type": "String"
+      },
+      "busca": {
+        "type": "String"
+      },
+      "opcoes": {
+        "type": "String"
+      }
+    }
+  },
+  "tipoRefeicao": "refeição",
+  "tipoAlimento": "alimento",
+  "tipoExercicio": "exercício",
+  "propostaAntiga": "Essa proposta é antiga e não pode mais ser aplicada.",
+  "naoPodeDesfazer": "Essa mudança não pode ser desfeita.",
+  "registrarTreino": "Registrar treino",
+  "metaVoltaAoNormal": "A meta volta ao normal",
+  "kcalDivididas": "+{kcal} kcal divididas entre as refeições pendentes",
+  "@kcalDivididas": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "jaConcluida": "{nome} já está concluída.",
+  "@jaConcluida": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "naoConcluida": "{nome} não está concluída.",
+  "@naoConcluida": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "kcalPlanejadas": "{kcal} kcal planejadas",
+  "@kcalPlanejadas": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "desfazerNome": "Desfazer {nome}",
+  "@desfazerNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "voltaPendente": "Volta a ficar pendente",
+  "nomeAte30": "O nome pode ter até 30 letras.",
+  "novaRefeicaoNome": "Nova refeição: {nome}",
+  "@novaRefeicaoNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "unicaRefeicao": "Não dá para excluir a única refeição.",
+  "outrasDividem": "As outras refeições dividem a porcentagem dela",
+  "jaTem": "{refeicao} já tem {alimento}.",
+  "@jaTem": {
+    "placeholders": {
+      "refeicao": {
+        "type": "String"
+      },
+      "alimento": {
+        "type": "String"
+      }
+    }
+  },
+  "naoTem": "{refeicao} não tem {alimento}.",
+  "@naoTem": {
+    "placeholders": {
+      "refeicao": {
+        "type": "String"
+      },
+      "alimento": {
+        "type": "String"
+      }
+    }
+  },
+  "removerDe": "Remover de {nome}",
+  "@removerDe": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "trocarAlimentoEm": "Trocar alimento em {nome}",
+  "@trocarAlimentoEm": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "jaCadastrado": "{nome} já está cadastrado.",
+  "@jaCadastrado": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "unidadeInvalida": "Unidade deve ser g, ml ou unidade.",
+  "cadastrarNome": "Cadastrar {nome}",
+  "@cadastrarNome": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "digaOQueMudar": "Diga o que mudar na meta.",
+  "atualizarReferencia": "Atualizar a referência diária",
+  "registrarPeso": "Registrar peso",
+  "pesoMeta": "{antes} → {depois} kg · meta {resumo}",
+  "@pesoMeta": {
+    "placeholders": {
+      "antes": {
+        "type": "String"
+      },
+      "depois": {
+        "type": "String"
+      },
+      "resumo": {
+        "type": "String"
+      }
+    }
+  },
+  "concluirExercicio": "Concluir exercício",
+  "desmarcarExercicio": "Desmarcar exercício",
+  "nomeOuRepeticaoLongos": "Nome ou repetição longos demais.",
+  "treinoInexistente": "Não existe treino {letra}. Há: {letras}.",
+  "@treinoInexistente": {
+    "placeholders": {
+      "letra": {
+        "type": "String"
+      },
+      "letras": {
+        "type": "String"
+      }
+    }
+  },
+  "removerExercicio": "Remover exercício"
+}

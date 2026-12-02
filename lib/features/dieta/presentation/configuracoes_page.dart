@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/responsivo.dart';
 import '../../../core/di/injector.dart';
+import '../../../core/l10n/idioma_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/datas.dart';
 import '../../../core/utils/texto.dart';
@@ -13,6 +14,7 @@ import 'calendarios.dart';
 import 'folha_data.dart';
 import 'referencia_card.dart';
 import 'treinei_card.dart';
+import '../../../core/l10n/l10n.dart';
 
 class ConfiguracoesPage extends StatefulWidget {
   const ConfiguracoesPage({super.key, this.conta = false});
@@ -30,6 +32,17 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
 
   /// Lado do alternador: dieta ou dados do usuário.
   late bool vendoConta = widget.conta;
+
+  /// Reescreve os números com o separador decimal do novo idioma.
+  Future<void> _trocarIdioma(Locale idioma) async {
+    final deps = Deps.of(context);
+    FocusScope.of(context).unfocus();
+    await deps.idioma.definir(idioma);
+    final c = deps.dieta;
+    altura.text = numero(c.avaliacao.alturaCm);
+    peso.text = numero(c.avaliacao.pesoKg);
+    objetivo.text = numero(c.meta.pesoObjetivoKg);
+  }
 
   @override
   void didChangeDependencies() {
@@ -70,14 +83,14 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
       builder: (context, _) => Tela(
         larga: true,
         children: [
-          const Titulo('Configurações'),
+          Titulo(context.l10n.configuracoes),
           Alternador<bool>(
             marcar: (conta, opcao) =>
                 AlvoDoGuia(conta ? 'conta' : 'dieta', child: opcao),
             valor: vendoConta,
-            opcoes: const [
-              OpcaoAlternador(false, 'Dieta', icone: 'dieta'),
-              OpcaoAlternador(true, 'Conta', icone: 'usuario'),
+            opcoes: [
+              OpcaoAlternador(false, context.l10n.dieta, icone: 'dieta'),
+              OpcaoAlternador(true, context.l10n.conta, icone: 'usuario'),
             ],
             onChanged: (v) {
               FocusScope.of(context).unfocus();
@@ -103,13 +116,13 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Campo(
-                        'Nome',
+                        context.l10n.nome,
                         controller: nome,
                         onChanged: (v) => c.atualizarUsuario(nome: v),
                       ),
                       _par([
                         Campo(
-                          'Idade',
+                          context.l10n.idade,
                           controller: idade,
                           numerico: true,
                           onChanged: (v) {
@@ -122,20 +135,20 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Rotulo('Sexo'),
+                            Rotulo(context.l10n.sexo),
                             Alternador<String>(
                               destacado: true,
                               valor: c.usuario.sexo,
-                              opcoes: const [
-                                OpcaoAlternador('M', 'Masculino'),
-                                OpcaoAlternador('F', 'Feminino'),
+                              opcoes: [
+                                OpcaoAlternador('M', context.l10n.masculino),
+                                OpcaoAlternador('F', context.l10n.feminino),
                               ],
                               onChanged: (v) => c.atualizarUsuario(sexo: v),
                             ),
                           ],
                         ),
                       ]),
-                      const Rotulo('Data da última avaliação'),
+                      Rotulo(context.l10n.dataUltimaAvaliacao),
                       Material(
                         color: Cores.campo,
                         borderRadius: BorderRadius.circular(14),
@@ -147,7 +160,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                           trailing: const Icone('calendario', cor: Cores.verde),
                           onTap: () => folhaData(
                             context,
-                            titulo: 'Data da última avaliação',
+                            titulo: context.l10n.dataUltimaAvaliacao,
                             atual: c.avaliacao.data,
                             onEscolher: (d) => c.atualizarAvaliacao(data: d),
                           ),
@@ -156,7 +169,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                       const SizedBox(height: 12),
                       _par([
                         Campo(
-                          'Altura (cm)',
+                          context.l10n.alturaCm,
                           controller: altura,
                           numerico: true,
                           onChanged: (v) {
@@ -165,7 +178,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                           },
                         ),
                         Campo(
-                          'Peso atual',
+                          context.l10n.pesoAtual,
                           controller: peso,
                           numerico: true,
                           onChanged: (v) {
@@ -176,7 +189,7 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                           },
                         ),
                         Campo(
-                          'Peso objetivo',
+                          context.l10n.pesoObjetivo,
                           controller: objetivo,
                           numerico: true,
                           onChanged: (v) {
@@ -188,7 +201,30 @@ class _ConfiguracoesPageState extends State<ConfiguracoesPage> {
                     ],
                   ),
                 ),
-                const ContaCard(),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Cartao(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Rotulo(context.l10n.idioma),
+                          Alternador<String>(
+                            destacado: true,
+                            valor: context.l10n.localeName,
+                            opcoes: [
+                              for (final MapEntry(:key, :value)
+                                  in idiomas.entries)
+                                OpcaoAlternador(key, value),
+                            ],
+                            onChanged: (v) => _trocarIdioma(Locale(v)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const ContaCard(),
+                  ],
+                ),
               ],
             ),
         ],

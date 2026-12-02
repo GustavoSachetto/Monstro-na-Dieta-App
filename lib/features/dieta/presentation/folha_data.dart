@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/datas.dart';
 import '../../../core/widgets/calendario.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Seletor de data em um painel que sobe de baixo.
 Future<void> folhaData(
@@ -40,7 +41,7 @@ class _SeletorDataState extends State<_SeletorData> {
   // sem o preenchimento largo dos botões, que cortava o nome do mês
   Widget _mes(int m) {
     final ligado = m == mes.month;
-    final nome = nomesMeses[m - 1];
+    final nome = nomeDoMes(m);
     return Material(
       color: ligado ? Cores.verde : Cores.campo,
       borderRadius: BorderRadius.circular(12),
@@ -51,7 +52,7 @@ class _SeletorDataState extends State<_SeletorData> {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              '${nome[0].toUpperCase()}${nome.substring(1, 3)}',
+              nome.substring(0, 3),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -103,7 +104,7 @@ class _SeletorDataState extends State<_SeletorData> {
             : const EstiloDia(),
       ),
       const SizedBox(height: 8),
-      Botao.claro('Hoje', onTap: () => _escolher(chaveHoje())),
+      Botao.claro(context.l10n.hoje, onTap: () => _escolher(chaveHoje())),
     ],
   );
 }

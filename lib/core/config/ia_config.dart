@@ -36,6 +36,12 @@ abstract final class IaConfig {
   /// Fotos anteriores e atuais que seguem ao modelo, no total.
   static const fotosNoContexto = 8;
 
+  /// Áudios anteriores e atuais que seguem ao modelo.
+  static const audiosNoContexto = 3;
+
+  /// O pedido inteiro vai até 20 MB, e o áudio cresce um terço no envio.
+  static const bytesDeAudioNoContexto = 10 * 1024 * 1024;
+
   /// Máximo de mensagens que seguem na íntegra; o que passa vira resumo.
   static const mensagensDeContexto = 6;
 

@@ -13,6 +13,7 @@ import '../../../core/widgets/imagens.dart';
 import '../../../core/widgets/lista_itens.dart';
 import '../domain/utensilio.dart';
 import 'novo_utensilio_page.dart';
+import '../../../core/l10n/l10n.dart';
 
 class UtensiliosPage extends StatefulWidget {
   const UtensiliosPage({super.key});
@@ -53,19 +54,19 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
         return Tela(
           larga: true,
           children: [
-            const Titulo('Utensílios'),
+            Titulo(context.l10n.utensilios),
             Alternador<TipoUtensilio>(
               valor: c.visivel,
               opcoes: [
                 OpcaoAlternador(
                   TipoUtensilio.recipiente,
-                  'Recipientes',
+                  context.l10n.recipientes,
                   icone: 'recipiente',
                   contador: c.doTipo(TipoUtensilio.recipiente).length,
                 ),
                 OpcaoAlternador(
                   TipoUtensilio.colher,
-                  'Colheres',
+                  context.l10n.colheres,
                   icone: 'colher',
                   contador: c.doTipo(TipoUtensilio.colher).length,
                 ),
@@ -77,19 +78,21 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
             ),
             Busca(
               key: ValueKey(c.visivel),
-              dica: colher ? 'Buscar colher' : 'Buscar recipiente',
+              dica: colher
+                  ? context.l10n.buscarColher
+                  : context.l10n.buscarRecipiente,
               onChanged: (t) => setState(() => termo = t),
             ),
             AlvoDoGuia(
               'novo',
               child: Botao(
-                colher ? 'Nova colher' : 'Novo recipiente',
+                colher ? context.l10n.novaColher : context.l10n.novoRecipiente,
                 icone: 'mais',
                 onTap: () => _novo(c.visivel),
               ),
             ),
             const SizedBox(height: 10),
-            if (itens.isEmpty) const Vazio('Nada encontrado.'),
+            if (itens.isEmpty) Vazio(context.l10n.nadaEncontrado),
             Grade(
               children: [
                 for (final u in itens)
@@ -97,7 +100,7 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
                     key: ValueKey(u.id),
                     titulo: u.nome,
                     subtitulo: u.comprimento <= 0
-                        ? 'Sem medidas'
+                        ? context.l10n.semMedidas
                         : '${numero(u.comprimento)} × ${numero(u.largura)} × ${numero(u.altura)} cm',
                     valor: numero(u.capacidadeMl),
                     unidadeValor: 'ml',
@@ -106,10 +109,12 @@ class _UtensiliosPageState extends State<UtensiliosPage> {
                       colher ? 'colher' : 'recipiente',
                       cor: Cores.verde,
                     ),
-                    detalhe: '${numero(u.capacidadeMl)} g de água',
+                    detalhe: context.l10n.gramasDeAgua(numero(u.capacidadeMl)),
                     onEditar: () => abrirFolha<void>(
                       context,
-                      colher ? 'Editar colher' : 'Editar recipiente',
+                      colher
+                          ? context.l10n.editarColher
+                          : context.l10n.editarRecipiente,
                       (_) => NovoUtensilioPage.editar(u),
                     ),
                     onExcluir: () => c.excluir(u.id!),

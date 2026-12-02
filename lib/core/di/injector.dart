@@ -39,6 +39,7 @@ import '../../features/utensilios/presentation/utensilios_controller.dart';
 import '../data/dia_local_datasource.dart';
 import '../data/diario_sqlite.dart';
 import '../data/foto_local_datasource.dart';
+import '../l10n/idioma_controller.dart';
 
 /// Monta o app: banco -> repositórios -> serviços -> controladores. Quando
 /// houver API própria, basta trocar aqui as implementações dos repositórios.
@@ -58,6 +59,7 @@ class Injector {
       consultarSempre: verificador == null,
     );
     this.gravador = gravador ?? GravadorDoAparelho();
+    idioma = IdiomaController(db);
     suporte = SuporteRepositoryImpl(db);
     tutorial = TutorialController(TutorialRepositoryImpl(db));
     final repoAssistente = AssistenteRepositoryImpl(db);
@@ -114,10 +116,11 @@ class Injector {
       notificador ?? NotificadorLocal(),
       logado: () => auth.logado,
       refeicoes: () => [for (final r in refeicoes.refeicoes) r.nome],
-      mudancas: [auth, refeicoes],
+      mudancas: [auth, refeicoes, idioma],
     );
   }
 
+  late final IdiomaController idioma;
   late final AuthController auth;
   late final AlimentosController alimentos;
   late final UtensiliosController utensilios;
@@ -147,6 +150,8 @@ class Injector {
   }
 
   Future<void> carregar() async {
+    // antes de tudo: os textos gerados na carga já saem no idioma escolhido
+    await idioma.carregar();
     await auth.carregar();
     await recarregarDados();
     await assistente.carregar();

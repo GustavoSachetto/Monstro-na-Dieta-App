@@ -9,9 +9,13 @@ import '../../../core/widgets/imagens.dart';
 import '../../../core/widgets/lista_itens.dart';
 import '../domain/medir_em_colheres.dart';
 import '../domain/refeicao.dart';
+import '../../../core/l10n/l10n.dart';
 
-Future<void> folhaNovaRefeicao(BuildContext context) =>
-    abrirFolha<void>(context, 'Nova refeição', (_) => const _NovaRefeicao());
+Future<void> folhaNovaRefeicao(BuildContext context) => abrirFolha<void>(
+  context,
+  context.l10n.novaRefeicao,
+  (_) => const _NovaRefeicao(),
+);
 
 class _NovaRefeicao extends StatefulWidget {
   const _NovaRefeicao();
@@ -40,15 +44,15 @@ class _NovaRefeicaoState extends State<_NovaRefeicao> {
     );
     return Column(
       children: [
-        Campo('Nome', controller: nome, erro: erro),
+        Campo(context.l10n.nome, controller: nome, erro: erro),
         if (c.refeicoes.isNotEmpty)
           Campo(
-            'Porcentagem da meta do dia',
+            context.l10n.porcentagemDaMetaDoDia,
             controller: percentual!,
             numerico: true,
           ),
         Botao(
-          'Salvar',
+          context.l10n.salvar,
           onTap: () async {
             final navegador = Navigator.of(context);
             final falha = await c.adicionar(
@@ -70,7 +74,8 @@ class _NovaRefeicaoState extends State<_NovaRefeicao> {
 Future<void> folhaAdicionarAlimento(BuildContext context, Refeicao refeicao) {
   final deps = Deps.of(context);
   var termo = '';
-  return abrirFolha<void>(context, 'Adicionar em ${refeicao.nome}', (folha) {
+  final titulo = context.l10n.adicionarEm(refeicao.nome);
+  return abrirFolha<void>(context, titulo, (folha) {
     return StatefulBuilder(
       builder: (folha, atualizar) {
         final opcoes = deps.alimentos.ativos
@@ -83,10 +88,10 @@ Future<void> folhaAdicionarAlimento(BuildContext context, Refeicao refeicao) {
         return Column(
           children: [
             Busca(
-              dica: 'Buscar alimento',
+              dica: folha.l10n.buscarAlimento,
               onChanged: (t) => atualizar(() => termo = t),
             ),
-            if (opcoes.isEmpty) const Vazio('Nenhum alimento encontrado.'),
+            if (opcoes.isEmpty) Vazio(folha.l10n.nenhumAlimentoEncontrado),
             for (final a in opcoes)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -102,7 +107,7 @@ Future<void> folhaAdicionarAlimento(BuildContext context, Refeicao refeicao) {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${numero(a.qtdReferencia)} ${a.unidade.name} · ${a.kcal.round()} kcal',
+                      '${numero(a.qtdReferencia)} ${a.unidade.rotulo} · ${a.kcal.round()} kcal',
                       style: estiloSub,
                     ),
                     SelosMacros(
@@ -154,7 +159,7 @@ Future<void> folhaQuantidade(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Campo(
-              'Quantidade (${alimento.unidade.name})',
+              folha.l10n.quantidadeEm(alimento.unidade.rotulo),
               controller: campo,
               numerico: true,
               erro: erro,
@@ -162,11 +167,11 @@ Future<void> folhaQuantidade(
             ),
             if (editavel) ...[
               Botao(
-                'Salvar quantidade',
+                folha.l10n.salvarQuantidade,
                 onTap: () {
                   final nova = lerNumero(campo.text) ?? 0;
                   if (nova <= 0 || nova > 5000) {
-                    atualizar(() => erro = 'Informe uma quantidade válida.');
+                    atualizar(() => erro = textos.quantidadeInvalida);
                     return;
                   }
                   Navigator.of(folha).pop();
@@ -180,7 +185,7 @@ Future<void> folhaQuantidade(
               if (personalizada) ...[
                 const SizedBox(height: 8),
                 Botao.claro(
-                  'Voltar ao automático',
+                  folha.l10n.voltarAoAutomatico,
                   onTap: () {
                     Navigator.of(folha).pop();
                     deps.refeicoes.definirQuantidade(
@@ -194,11 +199,9 @@ Future<void> folhaQuantidade(
               const SizedBox(height: 12),
             ],
             if (alimento.mlPorUnidade <= 0)
-              const Vazio(
-                'Esse alimento ainda não tem volume medido. Cadastre-o com as fotos com a trena.',
-              )
+              Vazio(folha.l10n.semVolumeMedido)
             else if (colheres.isEmpty)
-              const Vazio('Cadastre uma colher em Utensílios.')
+              Vazio(folha.l10n.cadastreUmaColher)
             else ...[
               for (final c in colheres)
                 ListTile(
@@ -221,19 +224,22 @@ Future<void> folhaQuantidade(
                     ),
                   ),
                 ),
-              const Text('Colher rasa, valor aproximado.', style: estiloSub),
+              Text(folha.l10n.colherRasa, style: estiloSub),
             ],
             if (!deps.semInternet) ...[
               const SizedBox(height: 10),
               Botao(
-                'Pedir ao Tonhão',
+                folha.l10n.pedirAoTonhao,
                 cor: Cores.laranja,
                 onTap: () {
                   Navigator.of(folha).pop();
                   deps.assistente.abrir();
                   deps.assistente.enviar(
-                    'Quantas colheres são ${numero(qtd > 0 ? qtd : alimento.qtdReferencia)} '
-                    '${alimento.unidade.name} de ${alimento.nome}?',
+                    textos.perguntaColheres(
+                      numero(qtd > 0 ? qtd : alimento.qtdReferencia),
+                      alimento.unidade.rotulo,
+                      alimento.nome,
+                    ),
                   );
                 },
               ),

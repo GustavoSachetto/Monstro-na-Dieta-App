@@ -10,6 +10,7 @@ import '../domain/modelos_treino.dart';
 import '../domain/plano_treino.dart';
 import '../domain/servico_treino.dart';
 import '../domain/treino_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 class TreinoController extends ChangeNotifier {
   TreinoController(this._servico);
@@ -137,9 +138,9 @@ class TreinoController extends ChangeNotifier {
     Uint8List? foto,
   ) async {
     final limpo = nome.trim();
-    if (limpo.isEmpty) return 'Dê um nome à máquina.';
+    if (limpo.isEmpty) return textos.deNomeAMaquina;
     if (maquinas.any((m) => m.nome.toLowerCase() == limpo.toLowerCase())) {
-      return 'Essa máquina já está no catálogo.';
+      return textos.maquinaRepetida;
     }
     await _repo.salvarMaquina(
       Maquina(

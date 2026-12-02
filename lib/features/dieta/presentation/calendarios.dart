@@ -6,6 +6,7 @@ import '../../../core/utils/datas.dart';
 import '../../../core/widgets/calendario.dart';
 import '../../../core/widgets/comuns.dart';
 import '../../../core/widgets/icone.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Calendários de dieta (verde) e de treino (laranja), no mesmo mês.
 class Calendarios extends StatefulWidget {
@@ -35,7 +36,6 @@ class _CalendariosState extends State<Calendarios> {
         final treinados = deps.treino.diasComTreino
             .where((d) => d.startsWith(prefixo))
             .length;
-        final nomeMes = nomesMeses[mes.month - 1];
 
         Widget cartao(
           String titulo,
@@ -57,8 +57,7 @@ class _CalendariosState extends State<Calendarios> {
                 ],
               ),
               Passador(
-                texto:
-                    '${nomeMes[0].toUpperCase()}${nomeMes.substring(1)} de ${mes.year}',
+                texto: mesEAno(mes),
                 onAnterior: () => setState(() => deslocamento--),
                 onProximo: deslocamento < 0
                     ? () => setState(() => deslocamento++)
@@ -73,7 +72,7 @@ class _CalendariosState extends State<Calendarios> {
         return Column(
           children: [
             cartao(
-              'Dieta',
+              context.l10n.dieta,
               'refeicao',
               Cores.verde,
               GradeMes(
@@ -96,18 +95,15 @@ class _CalendariosState extends State<Calendarios> {
                 },
               ),
               [
-                const Text(
-                  'Verde forte: cumprido · verde claro: parcial',
-                  style: estiloSub,
-                ),
+                Text(context.l10n.calendarioLegenda, style: estiloSub),
                 Text(
-                  '$cumpridos ${cumpridos == 1 ? 'dia cumprido' : 'dias cumpridos'} no mês',
+                  context.l10n.diasCumpridos(cumpridos),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
             cartao(
-              'Treino',
+              context.l10n.treino,
               'haltere',
               Cores.laranjaEscuro,
               GradeMes(
@@ -118,7 +114,7 @@ class _CalendariosState extends State<Calendarios> {
               ),
               [
                 Text(
-                  '$treinados ${treinados == 1 ? 'dia de treino' : 'dias de treino'} no mês',
+                  context.l10n.diasDeTreino(treinados),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],

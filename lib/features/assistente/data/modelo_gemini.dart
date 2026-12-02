@@ -5,8 +5,10 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../../../core/config/ia_config.dart';
+import '../domain/audio.dart';
 import '../domain/modelo_ia.dart';
 import '../domain/prompts.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Gemini pela Interactions API (REST). Usa `store: false`: o Google não
 /// guarda a conversa para consulta; o histórico vai inteiro a cada chamada.
@@ -47,10 +49,20 @@ class ModeloGemini implements ModeloIa {
   ];
 
   @override
-  Passo passoUsuario(String texto, {List<Uint8List> imagens = const []}) => {
+  Passo passoUsuario(
+    String texto, {
+    List<Uint8List> imagens = const [],
+    List<AudioGravado> audios = const [],
+  }) => {
     'type': 'user_input',
     'content': [
       ..._texto(texto),
+      for (final audio in audios)
+        {
+          'type': 'audio',
+          'mime_type': _tipoDoAudio(audio.mime),
+          'data': base64Encode(audio.bytes),
+        },
       for (final imagem in imagens)
         {
           'type': 'image',
@@ -59,6 +71,10 @@ class ModeloGemini implements ModeloIa {
         },
     ],
   };
+
+  /// O celular grava AAC em MP4, que a API só aceita com o nome `audio/m4a`.
+  static String _tipoDoAudio(String mime) =>
+      mime == 'audio/mp4' ? 'audio/m4a' : mime;
 
   /// PNG, WebP ou, no caso comum das fotos, JPEG.
   static String _tipoDe(Uint8List b) {
@@ -112,9 +128,9 @@ class ModeloGemini implements ModeloIa {
           )
           .timeout(IaConfig.tempoLimite);
     } on TimeoutException {
-      throw const ErroIa(Prompts.semConexao);
+      throw ErroIa(Prompts.semConexao);
     } on http.ClientException {
-      throw const ErroIa(Prompts.semConexao);
+      throw ErroIa(Prompts.semConexao);
     }
 
     final corpo = utf8.decode(resposta.bodyBytes, allowMalformed: true);
@@ -140,14 +156,14 @@ class ModeloGemini implements ModeloIa {
     if (chaveRecusada) return Prompts.chaveInvalida;
     if (status == 429) return Prompts.limiteExcedido;
     if (status == 503) return Prompts.sobrecarregado;
-    return '${Prompts.falhaDoServico} (erro $status)';
+    return textos.tonhaoErroStatus(Prompts.falhaDoServico, status);
   }
 
   static RespostaModelo interpretar(String corpo) {
     try {
       final json = jsonDecode(corpo) as Map<String, Object?>;
       if (json['status'] == 'failed') {
-        throw const ErroIa(Prompts.falhaDoServico);
+        throw ErroIa(Prompts.falhaDoServico);
       }
       final passos = [
         for (final p in json['steps'] as List? ?? const [])
@@ -179,7 +195,7 @@ class ModeloGemini implements ModeloIa {
     } on ErroIa {
       rethrow;
     } catch (_) {
-      throw const ErroIa(Prompts.falhaDoServico);
+      throw ErroIa(Prompts.falhaDoServico);
     }
   }
 }

@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/texto.dart';
 import '../../../core/widgets/comuns.dart';
 import '../domain/meta_dieta.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Referência diária: gramas por kg × peso.
 class ReferenciaCard extends StatefulWidget {
@@ -44,20 +45,20 @@ class _ReferenciaCardState extends State<ReferenciaCard> {
       if (!focos[i].hasFocus) campos[i].text = numero(fatores[i], 2);
     }
     final linhas = [
-      ('Proteína', m.proteinaG, const Color(0xFFF2B52B)),
-      ('Carboidrato', m.carboG, const Color(0xFF3D96E8)),
-      ('Gordura', m.gorduraG, const Color(0xFFEC6A5E)),
+      (context.l10n.proteina, m.proteinaG, const Color(0xFFF2B52B)),
+      (context.l10n.carboidrato, m.carboG, const Color(0xFF3D96E8)),
+      (context.l10n.gordura, m.gorduraG, const Color(0xFFEC6A5E)),
     ];
     return Cartao(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Referência diária',
-            style: TextStyle(fontWeight: FontWeight.w700),
+          Text(
+            context.l10n.referenciaDiaria,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          const Rotulo('Objetivo'),
+          Rotulo(context.l10n.objetivo),
           Alternador<Objetivo>(
             destacado: true,
             valor: m.objetivo,
@@ -69,7 +70,7 @@ class _ReferenciaCardState extends State<ReferenciaCard> {
               c.atualizarMeta(objetivo: o);
             },
           ),
-          const Rotulo('Biotipo'),
+          Rotulo(context.l10n.biotipo),
           Alternador<Biotipo>(
             destacado: true,
             valor: m.biotipo,
@@ -82,7 +83,7 @@ class _ReferenciaCardState extends State<ReferenciaCard> {
             },
           ),
           Text(
-            '${m.biotipo.dica}${m.objetivo == Objetivo.custom ? ' Não altera a meta customizada.' : ''}',
+            '${m.biotipo.dica}${m.objetivo == Objetivo.custom ? context.l10n.naoAlteraCustomizada : ''}',
             style: estiloSub,
           ),
           for (final (i, (nome, gramas, cor)) in linhas.indexed)
@@ -148,15 +149,15 @@ class _ReferenciaCardState extends State<ReferenciaCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Calorias por dia',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.caloriasPorDia,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
-                        'calculado com ${numero(c.avaliacao.pesoKg)} kg · ${c.usuario.sexo == 'F' ? 'feminino' : 'masculino'}'
+                        '${context.l10n.calculadoCom(numero(c.avaliacao.pesoKg), (c.usuario.sexo == 'F' ? context.l10n.feminino : context.l10n.masculino).toLowerCase())}'
                         '${m.objetivo == Objetivo.custom ? '' : ' · ${m.biotipo.rotulo.toLowerCase()}'}',
                         style: const TextStyle(
                           color: Colors.white70,

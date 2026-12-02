@@ -11,6 +11,7 @@ import '../../../core/widgets/imagens.dart';
 import '../../../core/widgets/lista_itens.dart';
 import '../domain/alimento.dart';
 import 'novo_alimento_page.dart';
+import '../../../core/l10n/l10n.dart';
 
 class AlimentosPage extends StatefulWidget {
   const AlimentosPage({super.key});
@@ -35,7 +36,7 @@ class _AlimentosPageState extends State<AlimentosPage> {
   }
 
   String _volume(Alimento a) {
-    if (a.volumeReferencia <= 0) return 'Sem medidas';
+    if (a.volumeReferencia <= 0) return textos.semMedidas;
     final dimensoes = a.unidade == Unidade.ml || a.comprimento == null
         ? ''
         : '${numero(a.comprimento!)} × ${numero(a.largura!)} × ${numero(a.altura!)} cm ≈ ';
@@ -54,24 +55,28 @@ class _AlimentosPageState extends State<AlimentosPage> {
         return Tela(
           larga: true,
           children: [
-            const Titulo('Alimentos'),
+            Titulo(context.l10n.alimentos),
             Busca(
-              dica: 'Buscar alimento',
+              dica: context.l10n.buscarAlimento,
               onChanged: (t) => setState(() => termo = t),
             ),
             AlvoDoGuia(
               'novo',
-              child: Botao('Novo alimento', icone: 'mais', onTap: _novo),
+              child: Botao(
+                context.l10n.novoAlimento,
+                icone: 'mais',
+                onTap: _novo,
+              ),
             ),
             const SizedBox(height: 10),
-            if (itens.isEmpty) const Vazio('Nenhum alimento encontrado.'),
+            if (itens.isEmpty) Vazio(context.l10n.nenhumAlimentoEncontrado),
             Grade(
               children: [
                 for (final a in itens)
                   ItemLista(
                     key: ValueKey(a.id),
                     titulo: a.nome,
-                    subtitulo: '${numero(a.qtdReferencia)} ${a.unidade.name}',
+                    subtitulo: '${numero(a.qtdReferencia)} ${a.unidade.rotulo}',
                     selos: SelosMacros(
                       p: numero(a.proteina),
                       c: numero(a.carbo),
@@ -90,7 +95,7 @@ class _AlimentosPageState extends State<AlimentosPage> {
                     detalhe: _volume(a),
                     onEditar: () => abrirFolha<void>(
                       context,
-                      'Editar alimento',
+                      context.l10n.editarAlimento,
                       (_) => NovoAlimentoPage.editar(a),
                     ),
                     onExcluir: () => c.excluir(a.id!),

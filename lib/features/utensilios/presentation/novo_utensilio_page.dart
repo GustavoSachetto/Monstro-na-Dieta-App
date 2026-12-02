@@ -11,6 +11,7 @@ import '../../../core/utils/texto.dart';
 import '../../../core/widgets/comuns.dart';
 import '../../../core/widgets/imagens.dart';
 import '../domain/utensilio.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Confere o que veio das fotos: peso da água e nome.
 class NovoUtensilioPage extends StatefulWidget {
@@ -92,30 +93,37 @@ class _NovoUtensilioPageState extends State<NovoUtensilioPage> {
       if (widget.editando case final u?)
         ImagemPrincipal(imagensDe(u.fotos, u.nome)),
       if (m == null)
-        const Vazio('IA analisando as fotos...')
+        Vazio(context.l10n.iaAnalisando)
       else ...[
         if (!manual)
           Aviso(
-            'IA mediu: ${numero(m.$1)} × ${numero(m.$2)} × ${numero(m.$3)} cm (valores fictícios nesta POC). '
-            'Peso lido na balança: exemplo fixo, confira abaixo.',
+            context.l10n.iaMediuBalanca(
+              numero(m.$1),
+              numero(m.$2),
+              numero(m.$3),
+            ),
           ),
         Campo(
-          manual ? 'Capacidade (ml)' : 'Peso da água na balança (g)',
+          manual ? context.l10n.capacidadeMl : context.l10n.pesoDaAgua,
           controller: agua,
           numerico: true,
         ),
         if (manual) ...[
-          Campo('Comprimento (cm)', controller: comprimento, numerico: true),
-          Campo('Largura (cm)', controller: largura, numerico: true),
-          Campo('Altura (cm)', controller: altura, numerico: true),
+          Campo(
+            context.l10n.comprimentoCm,
+            controller: comprimento,
+            numerico: true,
+          ),
+          Campo(context.l10n.larguraCm, controller: largura, numerico: true),
+          Campo(context.l10n.alturaCm, controller: altura, numerico: true),
         ],
-        Campo('Dê um nome', controller: nome, erro: erro),
+        Campo(context.l10n.deUmNome, controller: nome, erro: erro),
         Botao(
-          'Salvar',
+          context.l10n.salvar,
           onTap: () async {
             final capacidade = lerNumero(agua.text) ?? 0;
             if (nome.text.trim().isEmpty || capacidade <= 0) {
-              setState(() => erro = 'Informe o nome e a capacidade.');
+              setState(() => erro = textos.informeNomeCapacidade);
               return;
             }
             final navegador = Navigator.of(context);
@@ -152,8 +160,8 @@ class _NovoUtensilioPageState extends State<NovoUtensilioPage> {
         children: [
           TituloComVoltar(
             widget.tipo == TipoUtensilio.colher
-                ? 'Nova colher'
-                : 'Novo recipiente',
+                ? context.l10n.novaColher
+                : context.l10n.novoRecipiente,
           ),
           Miniaturas([
             for (final lista in widget.fotos.values)

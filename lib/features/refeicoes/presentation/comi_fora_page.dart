@@ -9,6 +9,7 @@ import '../../../core/widgets/comuns.dart';
 import '../../../core/widgets/imagens.dart';
 import '../domain/prato_estimado.dart';
 import '../domain/refeicao.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Estimativa do prato fotografado, que substitui a refeição planejada.
 class ComiForaPage extends StatefulWidget {
@@ -48,7 +49,7 @@ class _ComiForaPageState extends State<ComiForaPage> {
     return Scaffold(
       body: Tela(
         children: [
-          TituloComVoltar('${widget.refeicao.nome} fora de casa'),
+          TituloComVoltar(context.l10n.foraDeCasa(widget.refeicao.nome)),
           GestureDetector(
             onTap: () => abrirVisor(context, [Imagem.bytes(widget.foto)]),
             child: ClipRRect(
@@ -58,21 +59,18 @@ class _ComiForaPageState extends State<ComiForaPage> {
           ),
           const SizedBox(height: 12),
           if (analisando)
-            const Vazio('Estimando o prato usando sua mão como referência...')
+            Vazio(context.l10n.estimandoPrato)
           else ...[
-            const Aviso(
-              'Exemplo da POC: estes itens não são lidos da sua foto. Ajuste as quantidades.',
-            ),
-            const Rotulo('Peso total do prato (g)'),
+            Aviso(context.l10n.exemploPrato),
+            Rotulo(context.l10n.pesoTotalPrato),
             TextField(
               controller: peso,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               decoration: InputDecoration(
-                hintText: 'Estimado: ${prato.pesoTotal}',
-                helperText:
-                    'Só a comida, sem o prato, como na balança do por quilo.',
+                hintText: context.l10n.estimado(prato.pesoTotal),
+                helperText: context.l10n.soAComida,
               ),
               onChanged: (v) =>
                   setState(() => prato.informarPeso(int.tryParse(v) ?? 0)),
@@ -96,7 +94,7 @@ class _ComiForaPageState extends State<ComiForaPage> {
                       ),
                     ),
                     IconButton.filledTonal(
-                      tooltip: 'Menos ${item.nome}',
+                      tooltip: context.l10n.menosItem(item.nome),
                       onPressed: () => setState(() => prato.ajustar(item, -10)),
                       icon: const Text('−', style: TextStyle(fontSize: 18)),
                     ),
@@ -109,7 +107,7 @@ class _ComiForaPageState extends State<ComiForaPage> {
                       ),
                     ),
                     IconButton.filledTonal(
-                      tooltip: 'Mais ${item.nome}',
+                      tooltip: context.l10n.maisItem(item.nome),
                       onPressed: () => setState(() => prato.ajustar(item, 10)),
                       icon: const Text('+', style: TextStyle(fontSize: 18)),
                     ),
@@ -131,14 +129,18 @@ class _ComiForaPageState extends State<ComiForaPage> {
                     ),
                   ),
                   Text(
-                    'P ${total.proteina.round()} g · C ${total.carbo.round()} g · G ${total.gordura.round()} g',
+                    context.l10n.resumoMacros(
+                      total.proteina.round(),
+                      total.carbo.round(),
+                      total.gordura.round(),
+                    ),
                     style: estiloSub,
                   ),
                 ],
               ),
             ),
             Botao(
-              'Substituir ${widget.refeicao.nome}',
+              context.l10n.substituirRefeicao(widget.refeicao.nome),
               onTap: () async {
                 final navegador = Navigator.of(context);
                 await Deps.of(context).refeicoes

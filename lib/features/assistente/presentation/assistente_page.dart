@@ -19,6 +19,7 @@ import '../domain/prompts.dart';
 import 'assistente_controller.dart';
 import 'gravacao_controller.dart';
 import 'reproducao_controller.dart';
+import '../../../core/l10n/l10n.dart';
 
 class AssistentePage extends StatefulWidget {
   const AssistentePage({super.key});
@@ -86,9 +87,9 @@ class _AssistentePageState extends State<AssistentePage> {
     if (!mounted) return;
     final texto = switch (aviso) {
       Aviso.nenhum => null,
-      Aviso.curto => 'Segure o microfone para gravar.',
-      Aviso.semPermissao => 'Libere o microfone para gravar áudio.',
-      Aviso.falha => 'Não consegui gravar o áudio.',
+      Aviso.curto => context.l10n.segureMicrofone,
+      Aviso.semPermissao => context.l10n.libereMicrofone,
+      Aviso.falha => context.l10n.naoGravou,
     };
     if (texto != null) _aviso(texto);
   }
@@ -109,22 +110,22 @@ class _AssistentePageState extends State<AssistentePage> {
   Future<void> _anexar() async {
     const limite = IaConfig.fotosPorMensagem;
     if (anexos.length >= limite) {
-      return _aviso('Dá para mandar até $limite fotos de cada vez.');
+      return _aviso(context.l10n.limiteFotos(limite));
     }
     final origem = await abrirFolha<ImageSource>(
       context,
-      'Enviar fotos',
+      context.l10n.enviarFotos,
       (folha) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Botao(
-            'Tirar foto',
+            folha.l10n.tirarFoto,
             icone: 'camera',
             onTap: () => Navigator.of(folha).pop(ImageSource.camera),
           ),
           const SizedBox(height: 8),
           Botao.claro(
-            'Escolher da galeria',
+            folha.l10n.escolherDaGaleria,
             onTap: () => Navigator.of(folha).pop(ImageSource.gallery),
           ),
         ],
@@ -157,9 +158,11 @@ class _AssistentePageState extends State<AssistentePage> {
       ];
       if (!mounted) return;
       setState(() => anexos.addAll(bytes));
-      if (arquivos.length > livres) _aviso('Fiquei com as $limite primeiras.');
+      if (arquivos.length > livres) {
+        _aviso(textos.fiqueiComPrimeiras(limite));
+      }
     } catch (_) {
-      if (mounted) _aviso('Não consegui abrir a foto.');
+      if (mounted) _aviso(textos.naoAbriuFoto);
     }
   }
 
@@ -181,7 +184,7 @@ class _AssistentePageState extends State<AssistentePage> {
                 child: Titulo(
                   'Tonhão',
                   acao: Botao.claro(
-                    'Voltar',
+                    context.l10n.voltar,
                     icone: 'voltar',
                     compacto: true,
                     onTap: c.fechar,
@@ -193,7 +196,6 @@ class _AssistentePageState extends State<AssistentePage> {
               Expanded(
                 // segurar o dedo no texto seleciona e permite copiar
                 child: SelectionArea(
-                  contextMenuBuilder: _menuDeSelecao,
                   // de baixo para cima: a conversa já abre no fim
                   child: ListView(
                     reverse: true,
@@ -235,27 +237,11 @@ class _AssistentePageState extends State<AssistentePage> {
     );
   }
 
-  Widget _menuDeSelecao(BuildContext context, SelectableRegionState area) =>
-      AdaptiveTextSelectionToolbar.buttonItems(
-        anchors: area.contextMenuAnchors,
-        buttonItems: [
-          for (final item in area.contextMenuButtonItems)
-            item.copyWith(
-              label: switch (item.type) {
-                ContextMenuButtonType.copy => 'Copiar',
-                ContextMenuButtonType.selectAll => 'Selecionar tudo',
-                ContextMenuButtonType.share => 'Compartilhar',
-                _ => item.label,
-              },
-            ),
-        ],
-      );
-
   Widget _palco(AssistenteController c, int xpTotal) {
     final fala = switch (c.pose) {
-      PoseTonhao.pensa => 'Hmm, deixa eu ver...',
-      PoseTonhao.flex => 'ISSO, MONSTRO!',
-      PoseTonhao.normal => 'Bora treinar a dieta!',
+      PoseTonhao.pensa => context.l10n.falaPensa,
+      PoseTonhao.flex => context.l10n.falaFlex,
+      PoseTonhao.normal => context.l10n.falaNormal,
     };
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -282,7 +268,7 @@ class _AssistentePageState extends State<AssistentePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Nível ${xpTotal ~/ 100 + 1}',
+                  context.l10n.nivel(xpTotal ~/ 100 + 1),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -306,7 +292,7 @@ class _AssistentePageState extends State<AssistentePage> {
                   borderRadius: BorderRadius.circular(9),
                 ),
                 Text(
-                  '${xpTotal % 100}/100 XP · +10 por refeição concluída',
+                  context.l10n.xpPorRefeicao(xpTotal % 100),
                   style: const TextStyle(color: Colors.white, fontSize: 11),
                 ),
               ],
@@ -372,7 +358,11 @@ class _AssistentePageState extends State<AssistentePage> {
                   )
                 : m.tipo == TipoMensagem.audio
                 ? _audio(m)
-                : Text(m.conteudo),
+                : Text(
+                    !doUsuario && m.conteudo == Prompts.saudacaoGravada
+                        ? context.l10n.tonhaoSaudacao
+                        : m.conteudo,
+                  ),
           ),
         if (acao != null) _acao(c, acao),
       ],
@@ -394,12 +384,12 @@ class _AssistentePageState extends State<AssistentePage> {
             children: [
               IconButton(
                 tooltip: este && _reproducao.tocando
-                    ? 'Pausar áudio'
-                    : 'Ouvir áudio',
+                    ? context.l10n.pausarAudio
+                    : context.l10n.ouvirAudio,
                 visualDensity: VisualDensity.compact,
                 onPressed: () async {
                   if (!m.temAudio || !await _reproducao.alternar(m.id!)) {
-                    if (mounted) _aviso('Não consegui tocar esse áudio.');
+                    if (mounted) _aviso(textos.naoTocouAudio);
                   }
                 },
                 icon: Icone(
@@ -460,9 +450,9 @@ class _AssistentePageState extends State<AssistentePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'AÇÃO PROPOSTA',
-            style: TextStyle(
+          Text(
+            context.l10n.acaoProposta,
+            style: const TextStyle(
               color: Cores.laranjaEscuro,
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -472,11 +462,11 @@ class _AssistentePageState extends State<AssistentePage> {
           Text(a.detalhe, style: const TextStyle(fontSize: 13)),
           InkWell(
             onTap: () => _detalhes(a),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                'Ver detalhes',
-                style: TextStyle(
+                context.l10n.verDetalhes,
+                style: const TextStyle(
                   color: Cores.laranjaEscuro,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -490,7 +480,7 @@ class _AssistentePageState extends State<AssistentePage> {
               children: [
                 Expanded(
                   child: Botao(
-                    'Aplicar',
+                    context.l10n.aplicar,
                     cor: Cores.laranja,
                     compacto: true,
                     onTap: () => c.responderAcao(a, StatusAcao.aplicada),
@@ -499,7 +489,7 @@ class _AssistentePageState extends State<AssistentePage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Botao(
-                    'Cancelar',
+                    context.l10n.cancelar,
                     cor: const Color(0xFFFFE8D4),
                     corTexto: Cores.laranjaEscuro,
                     compacto: true,
@@ -510,10 +500,10 @@ class _AssistentePageState extends State<AssistentePage> {
             ),
             StatusAcao.aplicada => Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Aplicado',
-                    style: TextStyle(
+                    context.l10n.aplicado,
+                    style: const TextStyle(
                       color: Cores.verde,
                       fontWeight: FontWeight.w700,
                     ),
@@ -521,7 +511,7 @@ class _AssistentePageState extends State<AssistentePage> {
                 ),
                 if (c.podeDesfazer(a))
                   Botao(
-                    'Voltar atrás',
+                    context.l10n.voltarAtras,
                     icone: 'voltar',
                     cor: const Color(0xFFFFE8D4),
                     corTexto: Cores.laranjaEscuro,
@@ -530,20 +520,26 @@ class _AssistentePageState extends State<AssistentePage> {
                   ),
               ],
             ),
-            StatusAcao.desfeita => const Text(
-              'Desfeito',
-              style: TextStyle(color: Cores.cinza, fontWeight: FontWeight.w700),
+            StatusAcao.desfeita => Text(
+              context.l10n.desfeitoStatus,
+              style: const TextStyle(
+                color: Cores.cinza,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            StatusAcao.falhou => const Text(
-              'Não aplicado',
-              style: TextStyle(
+            StatusAcao.falhou => Text(
+              context.l10n.naoAplicado,
+              style: const TextStyle(
                 color: Cores.vermelho,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            StatusAcao.cancelada => const Text(
-              'Cancelado',
-              style: TextStyle(color: Cores.cinza, fontWeight: FontWeight.w700),
+            StatusAcao.cancelada => Text(
+              context.l10n.cancelado,
+              style: const TextStyle(
+                color: Cores.cinza,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           },
         ],
@@ -554,7 +550,7 @@ class _AssistentePageState extends State<AssistentePage> {
   /// Lista cada mudança que o cartão vai fazer (ou fez).
   Future<void> _detalhes(AcaoProposta a) => abrirFolha<void>(
     context,
-    'Detalhes da proposta',
+    context.l10n.detalhesDaProposta,
     (_) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -599,7 +595,7 @@ class _AssistentePageState extends State<AssistentePage> {
                 right: 0,
                 top: 0,
                 child: Semantics(
-                  label: 'Remover foto ${i + 1}',
+                  label: context.l10n.removerFoto(i + 1),
                   button: true,
                   child: GestureDetector(
                     onTap: () => setState(() => anexos.removeAt(i)),
@@ -661,7 +657,7 @@ class _AssistentePageState extends State<AssistentePage> {
                           ? _microfone()
                           : _botao(
                               'enviar',
-                              'Enviar',
+                              context.l10n.enviar,
                               () => _enviar(campo.text),
                             ),
                     ),
@@ -675,7 +671,7 @@ class _AssistentePageState extends State<AssistentePage> {
   Widget _escrita() => Row(
     children: [
       IconButton.filledTonal(
-        tooltip: 'Enviar foto',
+        tooltip: context.l10n.enviarFoto,
         style: IconButton.styleFrom(
           backgroundColor: Cores.verdeClaro,
           minimumSize: const Size(48, 48),
@@ -691,8 +687,8 @@ class _AssistentePageState extends State<AssistentePage> {
           onSubmitted: _enviar,
           decoration: InputDecoration(
             hintText: anexos.isEmpty
-                ? 'Escreva sua mensagem'
-                : 'Legenda (opcional)',
+                ? context.l10n.escrevaMensagem
+                : context.l10n.legendaOpcional,
           ),
         ),
       ),
@@ -700,7 +696,7 @@ class _AssistentePageState extends State<AssistentePage> {
   );
 
   Widget _microfone() => Semantics(
-    label: 'Gravar áudio',
+    label: context.l10n.gravarAudio,
     button: true,
     child: Listener(
       onPointerDown: (e) async {
@@ -736,12 +732,12 @@ class _AssistentePageState extends State<AssistentePage> {
           fontWeight: FontWeight.w700,
         ),
       ),
-      const Expanded(
+      Expanded(
         child: Text(
-          '‹ arraste até o cadeado',
+          context.l10n.arrasteCadeado,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: Cores.cinza, fontSize: 13),
+          style: const TextStyle(color: Cores.cinza, fontSize: 13),
         ),
       ),
       const CircleAvatar(
@@ -754,15 +750,15 @@ class _AssistentePageState extends State<AssistentePage> {
 
   Widget _travada() {
     final situacao = gravacao.noLimite
-        ? 'Limite de 10 minutos'
+        ? context.l10n.limite10Minutos
         : gravacao.pausada
-        ? 'Pausado'
-        : 'Gravando';
+        ? context.l10n.pausado
+        : context.l10n.gravando;
     return Row(
       children: [
         _botao(
           'lixo',
-          'Descartar áudio',
+          context.l10n.descartarAudio,
           gravacao.descartar,
           fundo: const Color(0xFFFDECEB),
           cor: Cores.vermelho,
@@ -787,14 +783,16 @@ class _AssistentePageState extends State<AssistentePage> {
         if (!gravacao.noLimite) ...[
           _botao(
             gravacao.pausada ? 'microfone' : 'pausar',
-            gravacao.pausada ? 'Continuar gravação' : 'Pausar gravação',
+            gravacao.pausada
+                ? context.l10n.continuarGravacao
+                : context.l10n.pausarGravacao,
             gravacao.pausada ? gravacao.retomar : gravacao.pausar,
             fundo: Cores.verdeClaro,
             cor: Cores.verde,
           ),
           const SizedBox(width: 8),
         ],
-        _botao('enviar', 'Enviar áudio', gravacao.enviar),
+        _botao('enviar', context.l10n.enviarAudio, gravacao.enviar),
       ],
     );
   }

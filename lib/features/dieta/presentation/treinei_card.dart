@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/texto.dart';
 import '../../../core/widgets/comuns.dart';
 import '../../../core/widgets/icone.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// "Treinei malucão": calorias gastas que precisam ser repostas no dia.
 class TreineiCard extends StatelessWidget {
@@ -42,27 +43,24 @@ class TreineiCard extends StatelessWidget {
                     tamanho: 32,
                     cor: Colors.white,
                   ),
-                  title: const Text(
-                    'Treinei malucão',
-                    style: TextStyle(
+                  title: Text(
+                    context.l10n.treineiMalucao,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   subtitle: Text(
                     kcal > 0
-                        ? '+$kcal kcal para repor hoje · toque para ajustar'
-                        : 'informe as calorias gastas',
+                        ? context.l10n.kcalParaRepor(kcal)
+                        : context.l10n.informeCaloriasGastas,
                     style: const TextStyle(color: Colors.white, fontSize: 12),
                   ),
                   onTap: () => _abrir(context),
                 ),
               ),
             ),
-            if (kcal > 0 && semPendente)
-              const Aviso(
-                'Todas as refeições de hoje já foram concluídas. Para repor, adicione uma nova refeição.',
-              ),
+            if (kcal > 0 && semPendente) Aviso(context.l10n.todasConcluidas),
           ],
         );
       },
@@ -75,22 +73,22 @@ class TreineiCard extends StatelessWidget {
       text: c.kcalTreinoHoje > 0 ? '${c.kcalTreinoHoje}' : '',
     );
     String? erro;
-    return abrirFolha<void>(context, 'Treinei malucão', (folha) {
+    return abrirFolha<void>(context, context.l10n.treineiMalucao, (folha) {
       return StatefulBuilder(
         builder: (folha, atualizar) => Column(
           children: [
             Campo(
-              'Calorias gastas hoje (kcal)',
+              folha.l10n.caloriasGastasHoje,
               controller: campo,
               numerico: true,
               erro: erro,
             ),
             Botao(
-              'Repor no dia',
+              folha.l10n.reporNoDia,
               onTap: () {
                 final kcal = (lerNumero(campo.text) ?? 0).round();
                 if (kcal < 1 || kcal > 5000) {
-                  atualizar(() => erro = 'Informe um valor entre 1 e 5000.');
+                  atualizar(() => erro = textos.valorEntre1e5000);
                   return;
                 }
                 Navigator.of(folha).pop();
@@ -103,9 +101,9 @@ class TreineiCard extends StatelessWidget {
                   Navigator.of(folha).pop();
                   c.salvarTreino(0);
                 },
-                child: const Text(
-                  'Remover treino de hoje',
-                  style: TextStyle(color: Cores.vermelho),
+                child: Text(
+                  folha.l10n.removerTreinoHoje,
+                  style: const TextStyle(color: Cores.vermelho),
                 ),
               ),
           ],

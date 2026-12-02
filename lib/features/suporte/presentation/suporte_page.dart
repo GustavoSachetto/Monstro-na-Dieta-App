@@ -7,6 +7,7 @@ import '../../../core/widgets/chat.dart';
 import '../../../core/widgets/comuns.dart';
 import '../../../core/widgets/icone.dart';
 import '../domain/suporte_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Dúvidas e sugestões, em formato de conversa.
 class SuportePage extends StatefulWidget {
@@ -17,10 +18,6 @@ class SuportePage extends StatefulWidget {
 }
 
 class _SuportePageState extends State<SuportePage> {
-  static const _saudacao = 'Oi! Mande sua dúvida ou sugestão por aqui.';
-  static const _resposta =
-      'Anotado! O suporte ainda é simulado: a mensagem fica só neste aparelho.';
-
   final campo = TextEditingController();
   List<MensagemSuporte> mensagens = const [];
   SuporteRepository? _repo;
@@ -50,7 +47,8 @@ class _SuportePageState extends State<SuportePage> {
     if (texto.isEmpty || _enviando) return;
     _enviando = true;
     campo.clear();
-    for (final (doUsuario, fala) in [(true, texto), (false, _resposta)]) {
+    final resposta = textos.suporteResposta;
+    for (final (doUsuario, fala) in [(true, texto), (false, resposta)]) {
       await _repo!.adicionar(
         MensagemSuporte(
           doUsuario: doUsuario,
@@ -76,9 +74,9 @@ class _SuportePageState extends State<SuportePage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Titulo(
-                  'Dúvidas ou sugestões',
+                  context.l10n.duvidasOuSugestoes,
                   acao: Botao.claro(
-                    'Voltar',
+                    context.l10n.voltar,
                     icone: 'voltar',
                     compacto: true,
                     onTap: () => Navigator.of(context).pop(),
@@ -101,7 +99,10 @@ class _SuportePageState extends State<SuportePage> {
                         ),
                       ).reversed,
                       // a saudação fica sempre no começo
-                      const Balao(meu: false, child: Text(_saudacao)),
+                      Balao(
+                        meu: false,
+                        child: Text(context.l10n.suporteSaudacao),
+                      ),
                     ],
                   ),
                 ),
@@ -115,14 +116,14 @@ class _SuportePageState extends State<SuportePage> {
                         controller: campo,
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _enviar(),
-                        decoration: const InputDecoration(
-                          hintText: 'Escreva sua mensagem',
+                        decoration: InputDecoration(
+                          hintText: context.l10n.escrevaMensagem,
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     IconButton.filled(
-                      tooltip: 'Enviar',
+                      tooltip: context.l10n.enviar,
                       style: IconButton.styleFrom(
                         backgroundColor: Cores.verde,
                         minimumSize: const Size(48, 48),

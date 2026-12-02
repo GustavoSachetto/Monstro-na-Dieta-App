@@ -10,6 +10,7 @@ import 'refeicao.dart';
 import 'refeicao_repository.dart';
 import 'registro_refeicao.dart';
 import 'regras_refeicao.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Retrato de hoje, lido dos repositórios.
 class PainelDoDia {
@@ -96,11 +97,11 @@ class ServicoRefeicoes {
 
   /// Devolve a mensagem de erro, ou `null` se o nome pode ser usado.
   Future<String?> validarNome(String nome) async {
-    if (nome.trim().isEmpty) return 'Dê um nome à refeição.';
+    if (nome.trim().isEmpty) return textos.deNomeARefeicao;
     final existe = (await _repo.listar()).any(
       (r) => r.nome.toLowerCase() == nome.trim().toLowerCase(),
     );
-    return existe ? 'Já existe uma refeição com esse nome.' : null;
+    return existe ? textos.refeicaoRepetida : null;
   }
 
   Future<String?> adicionar(String nome, int percentual) async {

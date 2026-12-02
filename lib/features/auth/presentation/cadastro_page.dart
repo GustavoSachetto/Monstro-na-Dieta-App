@@ -5,6 +5,7 @@ import '../../../core/di/injector.dart';
 import '../../../core/widgets/comuns.dart';
 import '../domain/validar_login.dart';
 import 'termos.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Criar conta. Como o login, é simulado: não há servidor e a senha não é
 /// guardada.
@@ -40,15 +41,15 @@ class _CadastroPageState extends State<CadastroPage> {
 
   Future<void> _criar() async {
     setState(() {
-      erroNome = nome.text.trim().isEmpty ? 'Informe seu nome.' : null;
+      erroNome = nome.text.trim().isEmpty ? textos.informeSeuNome : null;
       erroEmail = erroNoEmail(email.text);
       erroSenha = erroNaSenha(senha.text);
       erroRepetida = senha.text == repetida.text
           ? null
-          : 'As senhas não conferem.';
+          : textos.senhasNaoConferem;
       erroTermos = AppConfig.termos.isEmpty || rascunho.aceitouTermos
           ? null
-          : 'Leia e aceite os termos para criar a conta.';
+          : textos.aceiteOsTermos;
     });
     if ([
       erroNome,
@@ -90,16 +91,21 @@ class _CadastroPageState extends State<CadastroPage> {
   Widget build(BuildContext context) => Scaffold(
     body: Tela(
       children: [
-        TituloComVoltar('Criar conta'),
-        Campo('Nome', controller: nome, dica: 'Seu nome', erro: erroNome),
+        TituloComVoltar(context.l10n.criarConta),
         Campo(
-          'E-mail',
+          context.l10n.nome,
+          controller: nome,
+          dica: context.l10n.seuNome,
+          erro: erroNome,
+        ),
+        Campo(
+          context.l10n.email,
           controller: email,
-          dica: 'exemplo@gmail.com',
+          dica: context.l10n.exemploEmail,
           erro: erroEmail,
         ),
-        _senha('Senha', senha, erroSenha),
-        _senha('Repita a senha', repetida, erroRepetida),
+        _senha(context.l10n.senha, senha, erroSenha),
+        _senha(context.l10n.repitaSenha, repetida, erroRepetida),
         if (AppConfig.termos.isNotEmpty)
           AceiteDosTermos(
             termos: AppConfig.termos,
@@ -110,7 +116,7 @@ class _CadastroPageState extends State<CadastroPage> {
               erroTermos = null;
             }),
           ),
-        Botao('Criar conta', onTap: _criar),
+        Botao(context.l10n.criarConta, onTap: _criar),
       ],
     ),
   );

@@ -6,6 +6,7 @@ import 'package:timezone/data/latest.dart' as fusos;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../domain/lembretes.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Notificações do próprio aparelho (Android e iOS), sem servidor.
 class NotificadorLocal implements Notificador {
@@ -63,8 +64,8 @@ class NotificadorLocal implements Notificador {
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'refeicoes',
-            'Horários das refeições',
-            channelDescription: 'O Tonhão avisa a hora de comer',
+            textos.canalLembretes,
+            channelDescription: textos.canalLembretesDescricao,
             importance: Importance.high,
             priority: Priority.high,
             color: const Color(0xFFE5533D),

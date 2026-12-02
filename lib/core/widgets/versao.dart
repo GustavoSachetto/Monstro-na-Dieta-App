@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../config/app_config.dart';
 import '../theme/app_theme.dart';
 import 'comuns.dart';
+import '../l10n/l10n.dart';
 
 /// "Versão x.y.z"; ao tocar, conta o que o app faz. Os dois textos vêm do
 /// `.env`.
@@ -22,7 +23,7 @@ class VersaoApp extends StatelessWidget {
               ? null
               : () => abrirFolha<void>(
                   context,
-                  'Sobre o app',
+                  context.l10n.sobreOApp,
                   (_) => Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -33,7 +34,10 @@ class VersaoApp extends StatelessWidget {
                 ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text('Versão ${AppConfig.versao}', style: estiloSub),
+            child: Text(
+              context.l10n.versao(AppConfig.versao),
+              style: estiloSub,
+            ),
           ),
         ),
       ),

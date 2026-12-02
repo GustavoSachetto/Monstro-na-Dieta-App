@@ -2,11 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comuns.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// Mostra os termos e só libera o aceite no fim do texto. Devolve `true` se o
 /// usuário aceitar.
 Future<bool> lerTermos(BuildContext context, String termos) async =>
-    await abrirFolha<bool>(context, 'Termos de uso', (_) => _Termos(termos)) ??
+    await abrirFolha<bool>(
+      context,
+      context.l10n.termosDeUso,
+      (_) => _Termos(termos),
+    ) ??
     false;
 
 class _Termos extends StatefulWidget {
@@ -78,7 +83,7 @@ class _TermosState extends State<_Termos> {
       ),
       const SizedBox(height: 12),
       Botao(
-        lido ? 'Li e aceito' : 'Próximo',
+        lido ? context.l10n.liEAceito : context.l10n.proximo,
         onTap: lido ? () => Navigator.of(context).pop(true) : _proximo,
       ),
     ],
@@ -121,30 +126,26 @@ class AceiteDosTermos extends StatelessWidget {
             Expanded(
               child: InkWell(
                 onTap: () => _ler(context),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text.rich(
                     TextSpan(
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Cores.cinza,
                         fontSize: 13,
                         height: 1.4,
                       ),
                       children: [
-                        TextSpan(text: 'Li e aceito os '),
+                        TextSpan(text: context.l10n.liEAceitoOs),
                         TextSpan(
-                          text: 'Termos de uso',
-                          style: TextStyle(
+                          text: context.l10n.termosDeUso,
+                          style: const TextStyle(
                             color: Cores.verde,
                             fontWeight: FontWeight.w700,
                             decoration: TextDecoration.underline,
                           ),
                         ),
-                        TextSpan(
-                          text:
-                              ', incluindo o uso dos meus dados e o envio de '
-                              'mensagens e fotos do chat à IA.',
-                        ),
+                        TextSpan(text: context.l10n.incluindoUsoDados),
                       ],
                     ),
                   ),

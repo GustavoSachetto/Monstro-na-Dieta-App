@@ -13,6 +13,7 @@ import '../../features/tutorial/presentation/tutorial_controller.dart';
 import '../../features/utensilios/presentation/utensilios_page.dart';
 import '../di/injector.dart';
 import '../widgets/barra_menu.dart';
+import '../l10n/l10n.dart';
 
 /// Menu fixo; cada aba tem o seu navegador, para o menu continuar visível
 /// nas telas de cadastro. Abre em Refeições, no centro.
@@ -24,13 +25,6 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
-  static const _itens = [
-    ItemMenu('haltere', 'Treino'),
-    ItemMenu('recipiente', 'Utensílios'),
-    ItemMenu('refeicao', 'Refeições'),
-    ItemMenu('alimento', 'Alimentos'),
-    ItemMenu('ajustes', 'Config'),
-  ];
   static const _paginas = <Widget>[
     TreinoPage(),
     UtensiliosPage(),
@@ -93,13 +87,13 @@ class _ShellState extends State<Shell> {
   Widget _botaoDoTonhao(BuildContext context, bool semInternet) {
     final rosto = SvgPicture.asset('assets/images/tonhao/rosto.svg');
     return Semantics(
-      label: 'Falar com o Tonhão',
+      label: context.l10n.falarComTonhao,
       button: true,
       enabled: !semInternet,
       child: GestureDetector(
         onTap: semInternet
             ? () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('O Tonhão precisa de internet.')),
+                SnackBar(content: Text(context.l10n.tonhaoPrecisaInternet)),
               )
             : Deps.of(context).assistente.abrir,
         child: Container(
@@ -151,10 +145,17 @@ class _ShellState extends State<Shell> {
         }
         final emSubtela = _navegador.currentState?.canPop() ?? false;
         final larga = telaLarga(context);
+        final t = context.l10n;
         final menu = BarraMenu(
           emPe: larga,
           marcar: (i, item) => AlvoDoGuia('menu_$i', child: item),
-          itens: _itens,
+          itens: [
+            ItemMenu('haltere', t.menuTreino),
+            ItemMenu('recipiente', t.menuUtensilios),
+            ItemMenu('refeicao', t.menuRefeicoes),
+            ItemMenu('alimento', t.menuAlimentos),
+            ItemMenu('ajustes', t.menuConfig),
+          ],
           indice: aba,
           onTap: _ir,
         );

@@ -11,6 +11,7 @@ import '../../../core/utils/texto.dart';
 import '../../../core/widgets/comuns.dart';
 import '../../../core/widgets/imagens.dart';
 import '../domain/alimento.dart';
+import '../../../core/l10n/l10n.dart';
 
 class NovoAlimentoPage extends StatefulWidget {
   const NovoAlimentoPage(this.fotos, {super.key}) : editando = null;
@@ -93,13 +94,13 @@ class _NovoAlimentoPageState extends State<NovoAlimentoPage> {
     final limpo = nome.text.trim();
     String? falha;
     if (limpo.isEmpty || quantidade <= 0 || valores.contains(null)) {
-      falha = 'Preencha nome, quantidade e valores nutricionais.';
+      falha = textos.preenchaAlimento;
     } else if (deps.alimentos.ativos.any(
       (a) =>
           a.id != widget.editando?.id &&
           a.nome.toLowerCase() == limpo.toLowerCase(),
     )) {
-      falha = 'Já existe um alimento com esse nome.';
+      falha = textos.alimentoRepetido;
     }
     if (falha != null) {
       setState(() => erro = falha);
@@ -154,38 +155,31 @@ class _NovoAlimentoPageState extends State<NovoAlimentoPage> {
       if (widget.editando case final a?)
         ImagemPrincipal(imagensDe(a.fotos, a.nome)),
       if (m != null)
-        Aviso(
-          'IA mediu: ${numero(m.$1)} × ${numero(m.$2)} × ${numero(m.$3)} cm (valores fictícios nesta POC).',
-        ),
+        Aviso(context.l10n.iaMediu(numero(m.$1), numero(m.$2), numero(m.$3))),
       if (widget.fotos.containsKey(FinalidadeFoto.rotulo))
-        const Aviso(
-          'Valores do rótulo: exemplo fixo nesta POC, não vêm da sua foto.',
-        ),
+        Aviso(context.l10n.valoresRotulo),
       if (widget.editando == null && widget.fotos.isNotEmpty)
-        const Text(
-          'Confira os valores (sem rótulo, preencha à mão)',
-          style: estiloSub,
-        ),
+        Text(context.l10n.confiraValores, style: estiloSub),
       const SizedBox(height: 8),
-      Campo('Nome', controller: nome),
-      Campo('Quantidade de referência', controller: qtd, numerico: true),
-      const Rotulo('Unidade de medida'),
+      Campo(context.l10n.nome, controller: nome),
+      Campo(context.l10n.quantidadeReferencia, controller: qtd, numerico: true),
+      Rotulo(context.l10n.unidadeDeMedida),
       Alternador<Unidade>(
         destacado: true,
         valor: unidade,
-        opcoes: [for (final u in Unidade.values) OpcaoAlternador(u, u.name)],
+        opcoes: [for (final u in Unidade.values) OpcaoAlternador(u, u.rotulo)],
         onChanged: (u) => setState(() => unidade = u),
       ),
       _par(
-        Campo('Carboidrato (g)', controller: carbo, numerico: true),
-        Campo('Gordura (g)', controller: gordura, numerico: true),
+        Campo(context.l10n.carboidratoG, controller: carbo, numerico: true),
+        Campo(context.l10n.gorduraG, controller: gordura, numerico: true),
       ),
       _par(
-        Campo('Proteína (g)', controller: proteina, numerico: true),
-        Campo('Caloria (kcal)', controller: kcal, numerico: true),
+        Campo(context.l10n.proteinaG, controller: proteina, numerico: true),
+        Campo(context.l10n.caloriaKcal, controller: kcal, numerico: true),
       ),
       if (erro != null) Aviso(erro!),
-      Botao('Salvar', onTap: _salvar),
+      Botao(context.l10n.salvar, onTap: _salvar),
     ];
     // editando, é o conteúdo de um painel que já tem título e fechar
     if (widget.editando != null) {
@@ -197,7 +191,7 @@ class _NovoAlimentoPageState extends State<NovoAlimentoPage> {
     return Scaffold(
       body: Tela(
         children: [
-          TituloComVoltar('Novo alimento'),
+          TituloComVoltar(context.l10n.novoAlimento),
           Miniaturas([
             for (final lista in widget.fotos.values)
               for (final b in lista) Imagem.bytes(b),

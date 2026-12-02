@@ -309,7 +309,7 @@ Future<void> semear(DatabaseExecutor db) async {
     'usuario_id': usuario,
     'autor': 'assistente',
     'tipo': 'texto',
-    'conteudo': Prompts.saudacao,
+    'conteudo': Prompts.saudacaoGravada,
     'criado_em': agora.toIso8601String(),
   });
 }

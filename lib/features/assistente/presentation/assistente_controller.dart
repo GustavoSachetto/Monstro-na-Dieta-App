@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/config/ia_config.dart';
 import '../../../core/domain/usuario_local.dart';
 import '../domain/acao_proposta.dart';
 import '../domain/agente.dart';
@@ -12,6 +13,7 @@ import '../domain/mensagem_chat.dart';
 import '../domain/modelo_ia.dart';
 import '../domain/prompts.dart';
 import '../domain/resumo_conversa.dart';
+import '../../../core/l10n/l10n.dart';
 
 enum PoseTonhao { normal, pensa, flex }
 
@@ -26,6 +28,9 @@ class AssistenteController extends ChangeNotifier {
 
   List<MensagemChat> mensagens = const [];
   bool digitando = false;
+
+  /// Termina quando a resposta em andamento chega.
+  Completer<void>? _resposta;
   bool _comemorando = false;
   bool _aplicando = false;
   bool _alterou = false;
@@ -89,19 +94,48 @@ class AssistenteController extends ChangeNotifier {
   Future<void> enviar(String texto, {List<Uint8List> fotos = const []}) async {
     final limpo = texto.trim();
     if ((limpo.isEmpty && fotos.isEmpty) || digitando) return;
-    digitando = true;
-    try {
-      await _dizer(
+    await _perguntar(
+      () => _dizer(
         Autor.usuario,
         limpo,
         tipo: fotos.isEmpty ? TipoMensagem.texto : TipoMensagem.foto,
         fotos: fotos,
-      );
+      ),
+    );
+  }
+
+  Future<void> enviarAudio(AudioGravado audio, int segundos) async {
+    // gravado enquanto o Tonhão respondia: espera a vez, sem perder o áudio
+    while (_resposta != null) {
+      await _resposta!.future;
+    }
+    await _perguntar(
+      () => _dizer(
+        Autor.usuario,
+        '',
+        tipo: TipoMensagem.audio,
+        duracao: segundos,
+        audio: audio,
+      ),
+    );
+  }
+
+  /// Grava a mensagem do usuário e busca a resposta.
+  Future<void> _perguntar(Future<void> Function() gravar) async {
+    digitando = true;
+    final fim = _resposta = Completer<void>();
+    try {
+      await gravar();
       if (!_agente.configurado) {
         await _dizer(Autor.assistente, Prompts.semChave);
         return;
       }
-      final r = await _agente.conversar(mensagens, resumos: await _memoria());
+      final resumos = await _memoria();
+      final r = await _agente.conversar(
+        mensagens,
+        resumos: resumos,
+        audios: await _audiosRecentes(),
+      );
       await _dizer(Autor.assistente, r.texto, acao: r.proposta);
     } on ErroIa catch (e) {
       await _dizer(Autor.assistente, e.mensagem);
@@ -110,8 +144,29 @@ class AssistenteController extends ChangeNotifier {
       await _dizer(Autor.assistente, Prompts.falhaDoServico);
     } finally {
       digitando = false;
+      _resposta = null;
+      fim.complete();
       notifyListeners();
     }
+  }
+
+  /// Os áudios que seguem ao modelo, por id da mensagem: os mais novos, até o
+  /// limite de quantidade e de tamanho do pedido.
+  Future<Map<int, AudioGravado>> _audiosRecentes() async {
+    final recentes = mensagens.reversed
+        .take(IaConfig.mensagensDeContexto)
+        .where((m) => m.temAudio)
+        .take(IaConfig.audiosNoContexto);
+    final audios = <int, AudioGravado>{};
+    var bytes = 0;
+    for (final m in recentes.toList()) {
+      final audio = await _repo.audio(m.id!);
+      if (audio == null) continue;
+      bytes += audio.bytes.length;
+      if (bytes > IaConfig.bytesDeAudioNoContexto) break;
+      audios[m.id!] = audio;
+    }
+    return audios;
   }
 
   /// Resume o que já não cabe no contexto e devolve os resumos guardados.
@@ -136,18 +191,6 @@ class AssistenteController extends ChangeNotifier {
     return _repo.resumos();
   }
 
-  /// O áudio é guardado para ouvir depois; o Tonhão ainda não o escuta.
-  Future<void> enviarAudio(AudioGravado audio, int segundos) async {
-    await _dizer(
-      Autor.usuario,
-      '',
-      tipo: TipoMensagem.audio,
-      duracao: segundos,
-      audio: audio,
-    );
-    await _dizer(Autor.assistente, Prompts.audioNaoSuportado);
-  }
-
   Future<void> responderAcao(AcaoProposta acao, StatusAcao status) async {
     if (_aplicando) return; // toque duplo não aplica duas vezes
     _aplicando = true;
@@ -164,9 +207,7 @@ class AssistenteController extends ChangeNotifier {
         await _repo.responderAcao(acao.id!, StatusAcao.falhou);
         await _dizer(
           Autor.assistente,
-          erro is ErroFerramenta
-              ? erro.mensagem
-              : 'Não consegui aplicar essa mudança.',
+          erro is ErroFerramenta ? erro.mensagem : textos.naoAplicouMudanca,
         );
         return;
       }

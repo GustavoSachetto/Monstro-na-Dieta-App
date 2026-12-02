@@ -7,6 +7,7 @@ Um aplicativo simples e intuitivo de planejamento de dieta com inteligência art
 - Controle de notas de liberação / releases
 - Seguimentação de ambientes via flags (DEMO, DEV, HML)
 - Interface moderna e intuitiva junto da integração com IA (Gemini)
+- Internacionalização oficial (escolha por idioma português ou inglês)
 - Verificação de requisitos minimos de memória, armazenamento e conectividade na tela de splash
 - Visualização de tutorial no primeiro uso do APP, junto da central de "Dúvidas ou Sugestões" CHAT SUPORTE
 - Componentes reutilizaveis e customizaveis, junto de Clean Architecture separada por funcionalidade

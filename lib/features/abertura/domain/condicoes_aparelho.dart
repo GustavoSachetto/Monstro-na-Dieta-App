@@ -1,3 +1,5 @@
+import '../../../core/l10n/l10n.dart';
+
 /// Mínimos para abrir o app. A RAM tem folga porque um aparelho de "2 GB"
 /// informa um pouco menos que isso.
 const ramMinimaMb = 1800;
@@ -20,13 +22,10 @@ class CondicoesAparelho {
 
   /// O que impede de continuar; vazio quando está tudo certo.
   List<String> get problemas => [
-    if (!temInternet) 'Sem conexão com a internet.',
+    if (!temInternet) textos.semConexaoInternet,
     if (livreMb != null && livreMb! < armazenamentoLivreMinimoMb)
-      'Pouco espaço: libere pelo menos $armazenamentoLivreMinimoMb MB '
-          '(há $livreMb MB).',
-    if (ramMb != null && ramMb! < ramMinimaMb)
-      'Memória insuficiente: o app precisa de um aparelho com 2 GB de RAM '
-          'ou mais.',
+      textos.poucoEspaco(armazenamentoLivreMinimoMb, livreMb!),
+    if (ramMb != null && ramMb! < ramMinimaMb) textos.memoriaInsuficiente,
   ];
 }
 

@@ -6,6 +6,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/faixa_ambiente.dart';
 import 'features/abertura/presentation/splash_page.dart';
 import 'features/auth/presentation/login_page.dart';
+import 'core/l10n/l10n.dart';
 
 /// Para avisos que podem surgir em qualquer tela.
 final _mensageiro = GlobalKey<ScaffoldMessengerState>();
@@ -21,9 +22,12 @@ class MonstroApp extends StatelessWidget {
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(texto)));
     injector.conexao
-      ..aoReconectar = (() => avisar('Internet reconectada!'))
-      ..aoDesconectar = (() => avisar('Internet desconectada.'));
-    return _app();
+      ..aoReconectar = (() => avisar(textos.internetReconectada))
+      ..aoDesconectar = (() => avisar(textos.internetDesconectada));
+    return ListenableBuilder(
+      listenable: injector.idioma,
+      builder: (_, _) => _app(),
+    );
   }
 
   Widget _app() => Deps(
@@ -31,6 +35,12 @@ class MonstroApp extends StatelessWidget {
     child: MaterialApp(
       scaffoldMessengerKey: _mensageiro,
       title: 'Monstro na Dieta',
+      locale: injector.idioma.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       debugShowCheckedModeBanner: false,
       theme: temaDoApp(),
       // em monitores muito largos, o app para de esticar

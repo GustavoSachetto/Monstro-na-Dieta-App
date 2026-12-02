@@ -1,3 +1,5 @@
+import '../../../core/l10n/l10n.dart';
+
 enum StatusAcao { pendente, aplicada, cancelada, falhou, desfeita }
 
 /// Uma das mudanças de uma proposta: a ferramenta e com que argumentos.
@@ -44,7 +46,7 @@ class AcaoProposta {
     return AcaoProposta(
       tipo: unico?.tipo ?? 'lote',
       parametros: {
-        'titulo': unico?.titulo ?? '${itens.length} mudanças',
+        'titulo': unico?.titulo ?? textos.mudancas(itens.length),
         'detalhe': unico?.detalhe ?? itens.map((i) => i.titulo).join(' · '),
         'itens': [for (final i in itens) i.paraMapa()],
       },

@@ -1,0 +1,7 @@
+# Textos do app: edite os arquivos .arb e rode `flutter gen-l10n`.
+# O português é o modelo; toda chave nova precisa existir nos dois.
+arb-dir: lib/l10n
+template-arb-file: app_pt.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

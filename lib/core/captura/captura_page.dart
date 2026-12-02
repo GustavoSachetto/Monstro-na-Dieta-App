@@ -11,6 +11,7 @@ import '../widgets/carregando.dart';
 import '../widgets/comuns.dart';
 import 'mira_painter.dart';
 import 'roteiros.dart';
+import '../l10n/l10n.dart';
 
 typedef FotosCapturadas = Map<FinalidadeFoto, List<Uint8List>>;
 
@@ -89,7 +90,7 @@ class _CapturaPageState extends State<_CapturaPage> {
       setState(() => camera = nova);
     } catch (_) {
       if (mounted && sessao == _sessao) {
-        _instrucao('Não foi possível abrir a câmera. Use a galeria.');
+        _instrucao(textos.naoAbriuCamera);
       }
     }
   }
@@ -159,7 +160,7 @@ class _CapturaPageState extends State<_CapturaPage> {
                             ? TextButton(
                                 onPressed: _voltar,
                                 child: Text(
-                                  'Voltar',
+                                  context.l10n.voltar,
                                   style: TextStyle(color: cor),
                                 ),
                               )
@@ -187,7 +188,10 @@ class _CapturaPageState extends State<_CapturaPage> {
                         width: 80,
                         child: TextButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: Text('Fechar', style: TextStyle(color: cor)),
+                          child: Text(
+                            context.l10n.fechar,
+                            style: TextStyle(color: cor),
+                          ),
                         ),
                       ),
                     ],
@@ -223,7 +227,10 @@ class _CapturaPageState extends State<_CapturaPage> {
                 ),
               ),
               const SizedBox(height: 14),
-              Text('Passo ${indice + 1} de ${passos.length}', style: estiloSub),
+              Text(
+                context.l10n.passoDe(indice + 1, passos.length),
+                style: estiloSub,
+              ),
               const SizedBox(height: 10),
               Text(
                 passo.titulo,
@@ -241,13 +248,13 @@ class _CapturaPageState extends State<_CapturaPage> {
               ),
               const Spacer(),
               if (aviso != null) Aviso(aviso!),
-              Botao('Vamos lá', icone: 'camera', onTap: _ligarCamera),
+              Botao(context.l10n.vamosLa, icone: 'camera', onTap: _ligarCamera),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   TextButton(
                     onPressed: _galeria,
-                    child: const Text('Usar da galeria'),
+                    child: Text(context.l10n.usarDaGaleria),
                   ),
                   if (passo.pular != null)
                     TextButton(
@@ -262,9 +269,9 @@ class _CapturaPageState extends State<_CapturaPage> {
                   onPressed: () =>
                       Navigator.of(context)
                           .pop(<FinalidadeFoto, List<Uint8List>>{}),
-                  child: const Text(
-                    'Cadastrar sem foto',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.cadastrarSemFoto,
+                    style: const TextStyle(
                       color: Cores.cinza,
                       decoration: TextDecoration.underline,
                     ),
@@ -284,7 +291,7 @@ class _CapturaPageState extends State<_CapturaPage> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            revisando ? 'Ficou boa?' : passo.mini,
+            revisando ? context.l10n.ficouBoa : passo.mini,
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white),
           ),
@@ -307,16 +314,22 @@ class _CapturaPageState extends State<_CapturaPage> {
               ? Row(
                   children: [
                     Expanded(
-                      child: Botao.claro('Tirar outra', onTap: _ligarCamera),
+                      child: Botao.claro(
+                        context.l10n.tirarOutra,
+                        onTap: _ligarCamera,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Botao('Usar foto', onTap: () => _avancar(foto)),
+                      child: Botao(
+                        context.l10n.usarFoto,
+                        onTap: () => _avancar(foto),
+                      ),
                     ),
                   ],
                 )
               : Semantics(
-                  label: 'Tirar foto',
+                  label: context.l10n.tirarFoto,
                   button: true,
                   child: GestureDetector(
                     onTap: _fotografar,
