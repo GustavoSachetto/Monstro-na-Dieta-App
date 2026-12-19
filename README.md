@@ -2,6 +2,8 @@
 
 Um aplicativo simples e intuitivo de planejamento de dieta com inteligência artificial (IA), focado para ser adaptavel conforme as repentinas mudanças cotidianas, na qual você poderá contar com a IA para replanejar sua dieta a medida que os alimentos forem se esgotando.
 
+- **Link Playstore:** https://play.google.com/store/apps/details?id=com.sachetto.monstro_na_dieta
+
 ## Construção
 
 - Controle de notas de liberação / releases
