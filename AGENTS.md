@@ -147,10 +147,24 @@ Siga esta ordem e pare em cada camada para checar se já existe algo equivalente
 
 ## Testes
 
-- Testes ficam em `test/`. Use `test/apoio.dart` (`abrirApp`, `App`, `loggerMudo`), `modelo_falso.dart` (`ModeloFalso`, `RemotoSimulado`) e `audio_falso.dart`. Não monte outro harness.
-- `abrirApp` cria um SQLite em memória, registra fakes dos serviços de aparelho e chama `configureDependencies(environment: Environment.test)`.
-- Regra de negócio nova leva teste em `test/regras_test.dart` ou em arquivo do assunto. Mudança de banco leva `test/migracao_test.dart`. Tela nova relevante entra no percurso de `test/telas_test.dart` (celular de 360 px, sem estouro de layout).
-- Os testes não chamam rede nem o Gemini.
+Só há **testes de tela** (widget tests): o app inteiro roda em modo local, com SQLite em memória e fakes de microfone, player, notificações, aparelho e Gemini. Nenhum teste chama rede.
+
+```
+test/
+├── features/<feature>_test.dart   um arquivo por feature (auth, refeicoes, treino, alimentos, utensilios, dieta, assistente, suporte, tutorial, idioma, abertura, logs)
+└── core/
+    ├── ambiente.dart        Ambiente.montar/iniciar: DI de teste, banco e fakes
+    ├── tela.dart            abrirTela e a classe Tela (tocar, digitar, rolar, abrir o Tonhão...)
+    ├── dados/massas.dart    massas de dados, sempre gravadas pelos repositórios
+    └── fakes/               ModeloFalso, RemotoSimulado, GravadorFalso, TocadorFalso, NotificadorMudo, AparelhoBom, loggerMudo
+```
+
+- **Dados de teste ficam fora dos testes.** Quem precisa de um usuário logado, treino registrado, alimento ou conversa antiga chama `Massas.x()` em `abrirTela(tester, massas: ...)`. Não grave dados em `test/*_test.dart` nem pelo banco direto; para uma massa nova, crie o método em `massas.dart` usando o repositório.
+- **Teste só pela tela:** abra com `abrirTela`, aja com `Tela` (`tocar`, `digitar...`, `tocarNaAba`, `conversarComOTonhao`) e confira o que o usuário vê. Não crie testes unitários de bloc, caso de uso ou repositório.
+- **Nome:** `test/features/<feature>_test.dart`, um `group` por assunto (`'Feature · Assunto'`).
+- **Descrição em BDD**, em português: `'Dado ..., quando ..., então ...'`.
+- Mudança de banco leva um cenário em `abertura_test.dart` (banco antigo em `Massas.bancoAntigo`). Tela nova entra no arquivo da feature, no celular de 360 px (estouro de layout falha o teste).
+- Resposta do Tonhão: `tela.tonhao.roteiro([(ferramenta, argumentos)], fala)`. Falhas do Gemini: `ModeloGemini` com `RemotoSimulado` que lança `ServerException`.
 
 ## Antes de entregar
 

@@ -1,6 +1,6 @@
 import 'package:monstro_na_dieta/features/assistente/domain/usecase/prompts.dart';
 
-import 'apoio.dart';
+import 'aparelho_falso.dart';
 
 import 'package:monstro_na_dieta/core/client/rest_client.dart';
 import 'package:monstro_na_dieta/features/assistente/data/datasource/remote/gemini_remote_datasource.dart';
