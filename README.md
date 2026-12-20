@@ -21,9 +21,10 @@ Um aplicativo simples e intuitivo de planejamento de dieta com inteligência art
 
 ## Arquitetura
 
-Clean Architecture separada por funcionalidade (feature), com um `core/` compartilhado. A injeção de dependências é automática com `get_it` + `injectable`, e o estado da tela usa `flutter_bloc` (`Cubit`).
+Clean Architecture separada por funcionalidade (feature), com um core/ compartilhado. A injeção de dependências é automática com get_it + injectable, e o estado da tela usa flutter_bloc. 
 
-### Pacotes
+Fluxo das camadas:
+- Page / Widget -> Bloc -> UseCase -> Repository -> RepositoryImpl -> DataSource -> SQLite ou API
 
 ```
 lib/
@@ -56,61 +57,6 @@ lib/
             └── widget/           componentes da feature
 ```
 
-Features: `abertura`, `alimentos`, `assistente`, `auth`, `dia`, `dieta`, `foto`, `idioma`, `notificacoes`, `refeicoes`, `suporte`, `treino`, `tutorial` e `utensilios`.
-
-### Regra de dependência
-
-| Camada | Pode depender de | Nunca depende de |
-|---|---|---|
-| `domain` | `domain` (de qualquer feature), `core/error`, `core/utils`, `core/consts` | Flutter, SQLite, HTTP, `data`, `presentation`, `core/ui` |
-| `data` | `domain`, `core` (exceto `core/ui` e `core/injection`) | `presentation`, Flutter UI, textos traduzidos |
-| `presentation` | `domain`, `bloc` de outras features, `core` | `data`, `core/database`, `core/client` |
-| `core` de infraestrutura | outras áreas de `core` | `features` |
-
-Exceção registrada: o agente do assistente (`domain/usecase`) devolve os textos já traduzidos e por isso importa `core/ui/l10n`.
-
-### Fluxo de uma chamada
-
-```
-Page/Widget -> Bloc (Cubit) -> UseCase -> Repository (contrato) -> RepositoryImpl -> DataSource -> SQLite ou API
-```
-
-- **Erros:** o `RepositoryImpl` envolve cada chamada em `ErrorMapper.guard(categoria, ...)`. A exceção do datasource vira um `Failure` (com `FailureCode`) dentro de um `Result<T>` (`Success` ou `Error`). O `domain` e o `data` não devolvem texto traduzido nos erros; a tela traduz o `FailureCode` com `AppLocalizations`.
-- **Injeção:** use `@injectable` ou `@lazySingleton` nos casos de uso, repositórios, datasources e blocs. Entidades e models não levam anotação. Implementações que só existem no aparelho (microfone, notificações, Gemini) são marcadas com `env: [Environment.prod]`, para os testes registrarem fakes antes de `configureDependencies(environment: Environment.test)`.
-- **Estado:** os blocs compartilhados pelo app são `@lazySingleton` e entram na árvore por `MultiBlocProvider` (`core/injection/provedores.dart`). Blocs de uso local da tela (`SuporteBloc`, `GravacaoBloc`) são `@injectable`.
-- **Textos:** a apresentação chama `AppLocalizations` direto (`context.l10n` ou `textos`). Não existe pasta `l10n` dentro de `presentation`.
-
-### Logs
-
-O `AppLogger` (`core/log`) grava eventos de sucesso e de erro no SQLite do aparelho, no formato de lote em JSON (`id_lote`, `enviado_em`, `id_sessao`, `origem` e `eventos`). Cada evento é registrado na borda de onde nasce:
-
-- **HTTP:** `RestClientImpl` registra toda requisição, com o objeto `requisicao` (método, endpoint, tempos, duração e tentativa).
-- **Repositório:** o `ErrorMapper.guard` registra exceções vindas dos datasources (SQLite, disco, plugins).
-- **Bloc:** as ações do usuário registram sucesso e falha pela extensão `registrar(...)`.
-- **Global:** `FlutterError.onError` e `PlatformDispatcher.onError` registram erros não tratados.
-
-`domain` não registra logs. Em debug, os eventos também aparecem no DevTools (aba Logging). Só os erros serão enviados ao servidor no futuro, por `LogRepository.montarLotes()`.
-
-### Verificação automática
-
-`scripts/architecture` confere essas regras no código (imports entre camadas, estrutura de pastas, contratos de datasource, nomes de arquivos e ausência de comentários internos):
-
-```bash
-node scripts/architecture/check.js
-```
-
-A verificação roda sozinha antes de qualquer comando do Flutter, e o comando só executa se a arquitetura estiver íntegra:
-
-- **Terminal:** use `node scripts/flutter.js <comando>` no lugar de `flutter <comando>`, por exemplo `node scripts/flutter.js run` ou `node scripts/flutter.js test`.
-- **VS Code:** as configurações de execução (F5) em `.vscode/launch.json` rodam a tarefa `verificar-arquitetura` antes de abrir o app.
-- **Claude Code:** o hook em `.claude/settings.json` (configuração local, fora do Git; veja o modelo em `scripts/README.md`) bloqueia qualquer `flutter ...` executado pelo agente se houver violação.
-
-Chamar `flutter` direto no terminal não passa pela verificação, então rode `node scripts/architecture/check.js` antes de abrir um PR. Detalhes das regras e das exceções em [scripts/README.md](scripts/README.md).
-
-### Guia para agentes de código
-
-`AGENTS.md` é o guia padrão para qualquer agente de IA (Claude Code, Gemini CLI, Codex, Cursor e outros): arquitetura, fluxo de desenvolvimento, convenções de código e catálogo do que já existe para reutilizar. `CLAUDE.md` e `GEMINI.md` só apontam para ele, então edite apenas o `AGENTS.md`.
-
 ## Desenvolvimento
 
 - Como rodar
@@ -120,6 +66,7 @@ cp .env.example .env
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # gera lib/core/injection/injection.config.dart
 flutter devices           # lista os aparelhos disponíveis
+node scripts/architecture/check.js # verificação automática da arquitetura
 flutter run               # celular ou emulador conectado
 flutter run -d chrome     # web
 ```
