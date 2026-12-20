@@ -68,14 +68,13 @@ dart run build_runner build --delete-conflicting-outputs   # gera lib/core/injec
 flutter devices           # lista os aparelhos disponíveis
 node scripts/architecture/check.js # verificação automática da arquitetura
 flutter run               # celular ou emulador conectado
-flutter run -d chrome     # web
 ```
 
 - Gerar para publicação
 
 ```bash
-flutter build apk --release         # APK para instalar direto
-flutter build appbundle --release   # AAB para a Play Store
+flutter build apk --release --obfuscate --split-debug-info=build/symbols/android         # APK ofuscado para instalar direto
+flutter build appbundle --release --obfuscate --split-debug-info=build/symbols/android   # AAB ofuscado para a Play Store
 ```
 
 - Outros comandos
@@ -86,6 +85,7 @@ flutter test       # testes
 node scripts/architecture/check.js   # verifica a arquitetura (requer Node.js)
 dart run build_runner build --delete-conflicting-outputs   # regenera a injeção de dependências (get_it + injectable)
 flutter gen-l10n   # regenera os textos após editar os .arb em lib/l10n
+flutter symbolize -i stacktrace.txt -d build/symbols/android/app.android-arm64.symbols   # simboliza stack traces
 ```
 
 ## Dependências
