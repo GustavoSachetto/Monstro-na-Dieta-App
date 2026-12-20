@@ -1,6 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-import '../l10n/l10n.dart';
+import '../ui/l10n/l10n.dart';
 
 /// Desenvolvimento, homologação, demonstração ou produção.
 enum Ambiente { dev, hml, demo, prd }

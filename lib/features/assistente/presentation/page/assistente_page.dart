@@ -1,0 +1,793 @@
+import '../../../../core/consts/app_consts.dart';
+import '../../../refeicoes/presentation/bloc/refeicoes_bloc.dart';
+import '../../../../core/injection/injection.dart';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/consts/ia_consts.dart';
+
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/ui/widgets/responsivo.dart';
+import '../../../../core/ui/theme/app_theme.dart';
+import '../../../../core/ui/widgets/chat.dart';
+import '../../../../core/ui/widgets/comuns.dart' hide Aviso;
+import '../../../../core/ui/widgets/icone.dart';
+import '../../../../core/ui/widgets/imagens.dart';
+import '../../domain/entity/acao_proposta.dart';
+import '../../domain/entity/mensagem_chat.dart';
+import '../bloc/assistente_bloc.dart';
+import '../bloc/gravacao_bloc.dart';
+import '../bloc/reproducao_bloc.dart';
+import '../../../../core/ui/l10n/l10n.dart';
+
+class AssistentePage extends StatefulWidget {
+  const AssistentePage({super.key});
+
+  @override
+  State<AssistentePage> createState() => _AssistentePageState();
+}
+
+class _AssistentePageState extends State<AssistentePage> {
+  final campo = TextEditingController();
+
+  /// Fotos escolhidas, aguardando envio.
+  final anexos = <Uint8List>[];
+
+  GravacaoBloc? _gravacao;
+  late ReproducaoBloc _reproducao;
+  late final AppLifecycleListener _ciclo;
+
+  /// Onde o dedo tocou o microfone.
+  double _origemX = 0;
+
+  /// Quanto arrastar até o cadeado.
+  static const _ateOCadeado = 50.0;
+
+  GravacaoBloc get gravacao => _gravacao!;
+
+  @override
+  void initState() {
+    super.initState();
+    _ciclo = AppLifecycleListener(
+      onHide: () {
+        if (!gravacao.temAudio) return;
+        gravacao.travar();
+        gravacao.pausar();
+      },
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_gravacao != null) return;
+    _reproducao = context.read<ReproducaoBloc>();
+    _gravacao = getIt<GravacaoBloc>()
+      ..aoEnviar = context.read<AssistenteBloc>().enviarAudio;
+  }
+
+  @override
+  void dispose() {
+    _ciclo.dispose();
+    _gravacao?.close();
+    scheduleMicrotask(_reproducao.parar);
+    campo.dispose();
+    super.dispose();
+  }
+
+  String _duracao(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+
+  void _avisarGravacao(Aviso aviso) {
+    if (!mounted) return;
+    final texto = switch (aviso) {
+      Aviso.nenhum => null,
+      Aviso.curto => context.l10n.segureMicrofone,
+      Aviso.semPermissao => context.l10n.libereMicrofone,
+      Aviso.falha => context.l10n.naoGravou,
+    };
+    if (texto != null) _aviso(texto);
+  }
+
+  void _enviar(String texto) {
+    final c = context.read<AssistenteBloc>();
+    if (c.digitando) return;
+    final fotos = [...anexos];
+    campo.clear();
+    setState(anexos.clear);
+    c.enviar(texto, fotos: fotos);
+  }
+
+  void _aviso(String texto) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(texto)));
+
+  Future<void> _anexar() async {
+    const limite = IaConsts.fotosPorMensagem;
+    if (anexos.length >= limite) {
+      return _aviso(context.l10n.limiteFotos(limite));
+    }
+    final origem = await abrirFolha<ImageSource>(
+      context,
+      context.l10n.enviarFotos,
+      (folha) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Botao(
+            folha.l10n.tirarFoto,
+            icone: 'camera',
+            onTap: () => Navigator.of(folha).pop(ImageSource.camera),
+          ),
+          const SizedBox(height: 8),
+          Botao.claro(
+            folha.l10n.escolherDaGaleria,
+            onTap: () => Navigator.of(folha).pop(ImageSource.gallery),
+          ),
+        ],
+      ),
+    );
+    if (origem == null) return;
+    try {
+      final picker = ImagePicker();
+      final livres = limite - anexos.length;
+      final arquivos = origem == ImageSource.gallery && livres > 1
+          ? await picker.pickMultiImage(
+              maxWidth: 1280,
+              maxHeight: 1280,
+              imageQuality: 75,
+              limit: livres,
+            )
+          : [
+              ?await picker.pickImage(
+                source: origem,
+                maxWidth: 1280,
+                maxHeight: 1280,
+                imageQuality: 75,
+              ),
+            ];
+      final bytes = [
+        for (final a in arquivos.take(livres)) await a.readAsBytes(),
+      ];
+      if (!mounted) return;
+      setState(() => anexos.addAll(bytes));
+      if (arquivos.length > livres) {
+        _aviso(textos.fiqueiComPrimeiras(limite));
+      }
+    } catch (_) {
+      if (mounted) _aviso(textos.naoAbriuFoto);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.watch<AssistenteBloc>();
+    final xp = context.watch<RefeicoesBloc>().xpTotal;
+    return Builder(
+      builder: (context) => Material(
+        color: Colors.white,
+        child: SafeArea(
+          bottom: telaLarga(context),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Titulo(
+                  'Tonhão',
+                  acao: Botao.claro(
+                    context.l10n.voltar,
+                    icone: 'voltar',
+                    compacto: true,
+                    onTap: c.fechar,
+                  ),
+                ),
+              ),
+              if (MediaQuery.sizeOf(context).height >= 520) _palco(c, xp),
+              Expanded(
+                child: SelectionArea(
+                  child: ListView(
+                    reverse: true,
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      if (c.digitando)
+                        const Balao(meu: false, child: Text('...')),
+                      ...separadosPorDia(
+                        c.mensagens,
+                        quando: (m) => m.criadoEm,
+                        item: (m) => _mensagem(c, m),
+                      ).reversed,
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: [
+                    for (final s in [
+                      textos.sugestaoMeta,
+                      textos.sugestaoColheres,
+                      textos.sugestaoTreinei,
+                      textos.sugestaoTroca,
+                      textos.sugestaoProximoTreino,
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ActionChip(
+                          label: Text(s),
+                          onPressed: () => _enviar(s),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              _entrada(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _palco(AssistenteBloc c, int xpTotal) {
+    final fala = switch (c.pose) {
+      PoseTonhao.pensa => context.l10n.falaPensa,
+      PoseTonhao.flex => context.l10n.falaFlex,
+      PoseTonhao.normal => context.l10n.falaNormal,
+    };
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFFFFB13D), Color(0xFFE5533D)],
+        ),
+      ),
+      child: Row(
+        children: [
+          AnimatedScale(
+            scale: c.pose == PoseTonhao.flex ? 1.08 : 1,
+            alignment: Alignment.bottomCenter,
+            duration: const Duration(milliseconds: 300),
+            child: SvgPicture.asset(
+              'assets/images/tonhao/${c.pose.name}.svg',
+              width: 120,
+              height: 124,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.nivel(xpTotal ~/ 100 + 1),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                  ),
+                ),
+                Text(
+                  fala,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                LinearProgressIndicator(
+                  value: (xpTotal % 100) / 100,
+                  minHeight: 9,
+                  color: const Color(0xFFFFF27A),
+                  backgroundColor: Colors.black26,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                Text(
+                  context.l10n.xpPorRefeicao(xpTotal % 100),
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Uma foto grande ou uma grade; ao tocar, abre todas em tela cheia.
+  Widget _fotos(List<Uint8List> fotos) {
+    final lado = fotos.length == 1 ? 200.0 : 96.0;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final (i, foto) in fotos.indexed)
+          GestureDetector(
+            onTap: () => abrirVisor(context, [
+              for (final f in fotos) Imagem.bytes(f),
+            ], i),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.memory(
+                foto,
+                width: lado,
+                height: lado,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _mensagem(AssistenteBloc c, MensagemChat m) {
+    final doUsuario = m.autor == Autor.usuario;
+    final acao = m.acao;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (m.conteudo.isNotEmpty ||
+            m.fotos.isNotEmpty ||
+            m.tipo != TipoMensagem.texto)
+          Balao(
+            meu: doUsuario,
+            quando: m.criadoEm,
+            child: m.fotos.isNotEmpty
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _fotos(m.fotos),
+                      if (m.conteudo.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(m.conteudo),
+                        ),
+                    ],
+                  )
+                : m.tipo == TipoMensagem.audio
+                ? _audio(m)
+                : Text(
+                    !doUsuario && m.conteudo == saudacaoInicial
+                        ? context.l10n.tonhaoSaudacao
+                        : m.conteudo,
+                  ),
+          ),
+        if (acao != null) _acao(c, acao),
+      ],
+    );
+  }
+
+  /// Tocar, arrastar a barra e ver o tempo.
+  Widget _audio(MensagemChat m) {
+    final cor = m.autor == Autor.usuario ? Colors.white : Cores.texto;
+    return BlocBuilder<ReproducaoBloc, ReproducaoState>(
+      bloc: _reproducao,
+      builder: (context, _) {
+        final este = _reproducao.id == m.id;
+        final total = (m.duracaoSeg ?? 1) * 1000;
+        final posicao = este ? _reproducao.posicao.inMilliseconds : 0;
+        return SelectionContainer.disabled(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: este && _reproducao.tocando
+                    ? context.l10n.pausarAudio
+                    : context.l10n.ouvirAudio,
+                visualDensity: VisualDensity.compact,
+                onPressed: () async {
+                  if (!m.temAudio || !await _reproducao.alternar(m.id!)) {
+                    if (mounted) _aviso(textos.naoTocouAudio);
+                  }
+                },
+                icon: Icone(
+                  este && _reproducao.tocando ? 'pausar' : 'tocar',
+                  cor: cor,
+                ),
+              ),
+              SizedBox(
+                width: 130,
+                child: SliderTheme(
+                  data: SliderThemeData(
+                    trackHeight: 3,
+                    activeTrackColor: cor,
+                    inactiveTrackColor: cor.withValues(alpha: 0.3),
+                    thumbColor: cor,
+                    overlayShape: SliderComponentShape.noOverlay,
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 6,
+                      disabledThumbRadius: 4,
+                    ),
+                    disabledThumbColor: cor,
+                    disabledInactiveTrackColor: cor.withValues(alpha: 0.3),
+                    disabledActiveTrackColor: cor,
+                  ),
+                  child: Slider(
+                    value: posicao.clamp(0, total) / total,
+                    onChanged: este
+                        ? (v) => _reproducao.ir(
+                            Duration(milliseconds: (v * total).round()),
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                _duracao(este ? posicao ~/ 1000 : m.duracaoSeg ?? 1),
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _acao(AssistenteBloc c, AcaoProposta a) => Align(
+    alignment: Alignment.centerLeft,
+    child: Container(
+      width: 280,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7EF),
+        border: Border.all(color: const Color(0xFFFFCFA3), width: 1.5),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.acaoProposta,
+            style: const TextStyle(
+              color: Cores.laranjaEscuro,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(a.titulo, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(a.detalhe, style: const TextStyle(fontSize: 13)),
+          InkWell(
+            onTap: () => _detalhes(a),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                context.l10n.verDetalhes,
+                style: const TextStyle(
+                  color: Cores.laranjaEscuro,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ),
+          switch (a.status) {
+            StatusAcao.pendente => Row(
+              children: [
+                Expanded(
+                  child: Botao(
+                    context.l10n.aplicar,
+                    cor: Cores.laranja,
+                    compacto: true,
+                    onTap: () => c.responderAcao(a, StatusAcao.aplicada),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Botao(
+                    context.l10n.cancelar,
+                    cor: const Color(0xFFFFE8D4),
+                    corTexto: Cores.laranjaEscuro,
+                    compacto: true,
+                    onTap: () => c.responderAcao(a, StatusAcao.cancelada),
+                  ),
+                ),
+              ],
+            ),
+            StatusAcao.aplicada => Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.aplicado,
+                    style: const TextStyle(
+                      color: Cores.verde,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (c.podeDesfazer(a))
+                  Botao(
+                    context.l10n.voltarAtras,
+                    icone: 'voltar',
+                    cor: const Color(0xFFFFE8D4),
+                    corTexto: Cores.laranjaEscuro,
+                    compacto: true,
+                    onTap: () => c.desfazerAcao(a),
+                  ),
+              ],
+            ),
+            StatusAcao.desfeita => Text(
+              context.l10n.desfeitoStatus,
+              style: const TextStyle(
+                color: Cores.cinza,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            StatusAcao.falhou => Text(
+              context.l10n.naoAplicado,
+              style: const TextStyle(
+                color: Cores.vermelho,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            StatusAcao.cancelada => Text(
+              context.l10n.cancelado,
+              style: const TextStyle(
+                color: Cores.cinza,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          },
+        ],
+      ),
+    ),
+  );
+
+  /// Lista cada mudança que o cartão vai fazer (ou fez).
+  Future<void> _detalhes(AcaoProposta a) => abrirFolha<void>(
+    context,
+    context.l10n.detalhesDaProposta,
+    (_) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, item) in a.itens.indexed)
+          Cartao(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${i + 1}. ${item.titulo}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(item.detalhe, style: estiloSub),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _previa() => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final (i, foto) in anexos.indexed)
+          Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.memory(
+                  foto,
+                  width: 64,
+                  height: 64,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                ),
+              ),
+              Positioned(
+                right: 0,
+                top: 0,
+                child: Semantics(
+                  label: context.l10n.removerFoto(i + 1),
+                  button: true,
+                  child: GestureDetector(
+                    onTap: () => setState(() => anexos.removeAt(i)),
+                    child: const CircleAvatar(
+                      radius: 11,
+                      backgroundColor: Colors.black54,
+                      child: Text('×', style: TextStyle(color: Colors.white)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+      ],
+    ),
+  );
+
+  Widget _botao(
+    String icone,
+    String dica,
+    VoidCallback onTap, {
+    Color fundo = Cores.verde,
+    Color cor = Colors.white,
+  }) => IconButton.filled(
+    tooltip: dica,
+    style: IconButton.styleFrom(
+      backgroundColor: fundo,
+      minimumSize: const Size(48, 48),
+    ),
+    onPressed: onTap,
+    icon: Icone(icone, cor: cor),
+  );
+
+  Widget _entrada() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+    child: BlocBuilder<GravacaoBloc, GravacaoState>(
+      bloc: gravacao,
+      builder: (context, _) => gravacao.estado == EstadoGravacao.travada
+          ? _travada()
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (anexos.isNotEmpty) _previa(),
+                Row(
+                  children: [
+                    Expanded(
+                      child: gravacao.estado == EstadoGravacao.segurando
+                          ? _segurando()
+                          : _escrita(),
+                    ),
+                    const SizedBox(width: 8),
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: campo,
+                      builder: (_, valor, _) =>
+                          valor.text.isEmpty && anexos.isEmpty
+                          ? _microfone()
+                          : _botao(
+                              'enviar',
+                              context.l10n.enviar,
+                              () => _enviar(campo.text),
+                            ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+    ),
+  );
+
+  Widget _escrita() => Row(
+    children: [
+      IconButton.filledTonal(
+        tooltip: context.l10n.enviarFoto,
+        style: IconButton.styleFrom(
+          backgroundColor: Cores.verdeClaro,
+          minimumSize: const Size(48, 48),
+        ),
+        onPressed: _anexar,
+        icon: const Icone('camera', cor: Cores.verde),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: TextField(
+          controller: campo,
+          textInputAction: TextInputAction.send,
+          onSubmitted: _enviar,
+          decoration: InputDecoration(
+            hintText: anexos.isEmpty
+                ? context.l10n.escrevaMensagem
+                : context.l10n.legendaOpcional,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _microfone() => Semantics(
+    label: context.l10n.gravarAudio,
+    button: true,
+    child: Listener(
+      onPointerDown: (e) async {
+        _origemX = e.position.dx;
+        FocusScope.of(context).unfocus();
+        _reproducao.parar();
+        _avisarGravacao(await gravacao.iniciar());
+      },
+      onPointerMove: (e) {
+        if (_origemX - e.position.dx > _ateOCadeado) gravacao.travar();
+      },
+      onPointerUp: (_) async => _avisarGravacao(await gravacao.soltar()),
+      onPointerCancel: (_) => gravacao.temAudio
+          ? gravacao.travar()
+          : unawaited(gravacao.descartar()),
+      child: CircleAvatar(
+        radius: 24,
+        backgroundColor: gravacao.estado == EstadoGravacao.segurando
+            ? Cores.vermelho
+            : Cores.verde,
+        child: const Icone('microfone', cor: Colors.white),
+      ),
+    ),
+  );
+
+  Widget _segurando() => Row(
+    children: [
+      Text(
+        '●  ${_duracao(gravacao.segundos)}',
+        style: const TextStyle(
+          color: Cores.vermelho,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      Expanded(
+        child: Text(
+          context.l10n.arrasteCadeado,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Cores.cinza, fontSize: 13),
+        ),
+      ),
+      const CircleAvatar(
+        radius: 24,
+        backgroundColor: Cores.campo,
+        child: Icone('cadeado', cor: Cores.texto),
+      ),
+    ],
+  );
+
+  Widget _travada() {
+    final situacao = gravacao.noLimite
+        ? context.l10n.limite10Minutos
+        : gravacao.pausada
+        ? context.l10n.pausado
+        : context.l10n.gravando;
+    return Row(
+      children: [
+        _botao(
+          'lixo',
+          context.l10n.descartarAudio,
+          gravacao.descartar,
+          fundo: const Color(0xFFFDECEB),
+          cor: Cores.vermelho,
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              Text(
+                '●  ${_duracao(gravacao.segundos)}',
+                style: TextStyle(
+                  color: gravacao.pausada ? Cores.cinza : Cores.vermelho,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                situacao,
+                style: const TextStyle(color: Cores.cinza, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        if (!gravacao.noLimite) ...[
+          _botao(
+            gravacao.pausada ? 'microfone' : 'pausar',
+            gravacao.pausada
+                ? context.l10n.continuarGravacao
+                : context.l10n.pausarGravacao,
+            gravacao.pausada ? gravacao.retomar : gravacao.pausar,
+            fundo: Cores.verdeClaro,
+            cor: Cores.verde,
+          ),
+          const SizedBox(width: 8),
+        ],
+        _botao('enviar', context.l10n.enviarAudio, gravacao.enviar),
+      ],
+    );
+  }
+}

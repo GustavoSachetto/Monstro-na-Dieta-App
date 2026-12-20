@@ -4,14 +4,23 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:monstro_na_dieta/core/di/injector.dart';
-import 'package:monstro_na_dieta/features/assistente/data/modelo_gemini.dart';
-import 'package:monstro_na_dieta/features/assistente/domain/acao_proposta.dart';
-import 'package:monstro_na_dieta/features/assistente/domain/agente.dart';
-import 'package:monstro_na_dieta/features/assistente/domain/ferramenta.dart';
-import 'package:monstro_na_dieta/features/assistente/domain/mensagem_chat.dart';
-import 'package:monstro_na_dieta/features/assistente/domain/modelo_ia.dart';
-import 'package:monstro_na_dieta/features/assistente/domain/prompts.dart';
+import 'package:monstro_na_dieta/core/client/auth_interceptor.dart';
+import 'package:monstro_na_dieta/core/client/rest_client.dart';
+import 'package:monstro_na_dieta/core/error/exceptions.dart';
+import 'package:monstro_na_dieta/core/error/failures.dart';
+import 'package:monstro_na_dieta/core/injection/injection.dart';
+import 'package:monstro_na_dieta/core/log/app_logger.dart';
+import 'package:monstro_na_dieta/core/ui/l10n/l10n.dart';
+import 'package:monstro_na_dieta/features/assistente/data/datasource/remote/gemini_remote_datasource_impl.dart';
+import 'package:monstro_na_dieta/features/assistente/data/repository/modelo_gemini.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/repository/diario_alteracoes.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/usecase/ferramentas/catalogo_de_ferramentas.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/entity/acao_proposta.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/usecase/agente.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/usecase/ferramenta.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/entity/mensagem_chat.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/repository/modelo_ia.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/usecase/prompts.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'apoio.dart';
@@ -19,7 +28,7 @@ import 'modelo_falso.dart';
 
 void main() {
   late Database db;
-  late Injector app;
+  late App app;
   late ModeloFalso modelo;
 
   setUp(() async {
@@ -213,7 +222,7 @@ void main() {
         isNot(contains('Ceia')),
       );
       expect(app.dieta.avaliacao.pesoKg, 62);
-      expect(app.assistente.mensagens.last.conteudo, Prompts.desfeito);
+      expect(app.assistente.mensagens.last.conteudo, textos.tonhaoDesfeito);
       final desfeita = app.assistente.mensagens
           .lastWhere((m) => m.acao != null)
           .acao!;
@@ -338,96 +347,124 @@ void main() {
 
   test('sem chave, o Tonhão explica o que falta', () async {
     await db.close();
-    (db, app) = await abrirApp(modelo: ModeloGemini(chave: ''));
+    (db, app) = await abrirApp(
+      modelo: ModeloGemini(
+        RemotoSimulado((_, _) async => '{}'),
+        loggerMudo(),
+        chave: '',
+      ),
+    );
     await app.assistente.enviar('oi');
-    expect(app.assistente.mensagens.last.conteudo, Prompts.semChave);
+    expect(app.assistente.mensagens.last.conteudo, textos.tonhaoSemChave);
   });
 
-  group('Gemini (HTTP simulado)', () {
+  group('Gemini (datasource simulado)', () {
     test('envia o formato da Interactions API e lê a resposta', () async {
-      late http.Request pedido;
+      final remoto = RemotoSimulado(
+        (corpo, chave) async => jsonEncode({
+          'status': 'requires_action',
+          'steps': [
+            {'type': 'thought', 'signature': 's'},
+            {
+              'type': 'function_call',
+              'id': 'f1',
+              'name': 'consultar_dia',
+              'arguments': {},
+            },
+          ],
+        }),
+      );
       final gemini = ModeloGemini(
+        remoto,
+        loggerMudo(),
         chave: 'abc',
         modelo: 'gemini-x',
-        cliente: MockClient((r) async {
-          pedido = r;
-          return http.Response(
-            jsonEncode({
-              'status': 'requires_action',
-              'steps': [
-                {'type': 'thought', 'signature': 's'},
-                {
-                  'type': 'function_call',
-                  'id': 'f1',
-                  'name': 'consultar_dia',
-                  'arguments': {},
-                },
-              ],
-            }),
-            200,
-          );
-        }),
       );
       final r = await gemini.gerar(
         instrucao: 'sistema',
         entrada: [gemini.passoUsuario('oi')],
         ferramentas: [ferramenta('consultar_dia').declaracao],
       );
-      final corpo = jsonDecode(pedido.body) as Map;
-      expect(pedido.url.path, '/v1beta/interactions');
-      expect(pedido.url.query, isEmpty);
-      expect(pedido.headers['x-goog-api-key'], 'abc');
-      expect(pedido.headers.containsKey('Api-Revision'), isFalse);
+      final corpo = remoto.corpos.single;
+      expect(remoto.chaves.single, 'abc');
       expect(corpo['model'], 'gemini-x');
       expect(corpo['store'], isFalse);
       expect(corpo['system_instruction'], 'sistema');
-      expect(corpo['tools'][0]['type'], 'function');
-      expect(corpo['input'][0]['type'], 'user_input');
+      expect((corpo['tools'] as List).first['type'], 'function');
+      expect((corpo['input'] as List).first['type'], 'user_input');
       expect(r.chamadas.single.nome, 'consultar_dia');
-      expect(r.passos.first['signature'], 's'); // devolvido intacto
+      expect(r.passos.first['signature'], 's');
       expect(
         gemini.passoResultado(r.chamadas.single, {'a': 1})['call_id'],
         'f1',
       );
     });
 
+    test('RestClient manda a chave no cabeçalho e o JSON no corpo', () async {
+      late http.Request pedido;
+      final cliente = RestClientImpl(
+        MockClient((r) async {
+          pedido = r;
+          return http.Response('{}', 200);
+        }),
+        AuthInterceptor(),
+        getIt<AppLogger>(),
+      );
+      await GeminiRemoteDataSourceImpl(cliente)
+          .gerar({'model': 'm'}, chave: 'abc');
+      expect(pedido.url.path, '/v1beta/interactions');
+      expect(pedido.url.query, isEmpty);
+      expect(pedido.headers['x-goog-api-key'], 'abc');
+      expect(pedido.headers.containsKey('Api-Revision'), isFalse);
+      expect((jsonDecode(pedido.body) as Map)['model'], 'm');
+    });
+
     test(
       'modelo lotado: recomeça no reserva; chave errada não insiste',
       () async {
-        Future<(List<String>, String)> perguntar(
+        Future<(List<String>, Object)> perguntar(
           int Function(String) status,
         ) async {
           final tentados = <String>[];
+          final remoto = RemotoSimulado((corpo, chave) async {
+            final nome = corpo['model'] as String;
+            tentados.add(nome);
+            final codigo = status(nome);
+            if (codigo >= 400) {
+              throw ServerException('{}', statusCode: codigo);
+            }
+            return jsonEncode({
+              'steps': [
+                {
+                  'type': 'model_output',
+                  'content': [
+                    {'type': 'text', 'text': 'oi do $nome'},
+                  ],
+                },
+              ],
+            });
+          });
           final gemini = ModeloGemini(
+            remoto,
+            loggerMudo(),
             chave: 'abc',
             modelo: 'principal',
             reservas: ['reserva'],
-            cliente: MockClient((r) async {
-              final nome = (jsonDecode(r.body) as Map)['model'] as String;
-              tentados.add(nome);
-              return http.Response(
-                jsonEncode({
-                  'steps': [
-                    {
-                      'type': 'model_output',
-                      'content': [
-                        {'type': 'text', 'text': 'oi do $nome'},
-                      ],
-                    },
-                  ],
-                }),
-                status(nome),
-              );
-            }),
           );
           try {
-            final r = await Agente(
-              gemini,
-              const [],
-            ).conversar(app.assistente.mensagens);
+            final r =
+                await Agente(
+                  gemini,
+                  getIt<CatalogoDeFerramentas>(),
+                  getIt<DiarioAlteracoes>(),
+                ).conversar(
+                  app.assistente.mensagens,
+                  idioma: 'pt',
+                  hoje: '2026-01-01',
+                );
             return (tentados, r.texto);
           } on ErroIa catch (e) {
-            return (tentados, e.mensagem);
+            return (tentados, e.failure.code);
           }
         }
 
@@ -437,34 +474,38 @@ void main() {
         expect(tentados, ['principal', 'reserva']);
         expect(texto, 'oi do reserva');
         (tentados, texto) = await perguntar((_) => 503);
-        expect(texto, Prompts.sobrecarregado);
+        expect(texto, FailureCode.iaSobrecarregado);
         (tentados, texto) = await perguntar((_) => 401);
         expect(tentados, ['principal']);
-        expect(texto, Prompts.chaveInvalida);
+        expect(texto, FailureCode.iaChaveInvalida);
       },
     );
 
-    test('traduz os erros em mensagens', () async {
-      Future<String> erro(int status, String corpo) async {
+    test('traduz os erros em códigos', () async {
+      Future<FailureCode?> erro(int status, String corpo) async {
         final gemini = ModeloGemini(
+          RemotoSimulado((_, _) async {
+            if (status >= 400) throw ServerException(corpo, statusCode: status);
+            return corpo;
+          }),
+          loggerMudo(),
           chave: 'abc',
-          cliente: MockClient((_) async => http.Response(corpo, status)),
         );
         try {
           await gemini.gerar(instrucao: '', entrada: [], ferramentas: []);
-          return '';
+          return null;
         } on ErroIa catch (e) {
-          return e.mensagem;
+          return e.failure.code;
         }
       }
 
       expect(
         await erro(400, '[{"error":{"message":"API key not valid."}}]'),
-        Prompts.chaveInvalida,
+        FailureCode.iaChaveInvalida,
       );
-      expect(await erro(429, '{}'), Prompts.limiteExcedido);
-      expect(await erro(500, '{}'), startsWith(Prompts.falhaDoServico));
-      expect(await erro(200, 'isto não é json'), Prompts.falhaDoServico);
+      expect(await erro(429, '{}'), FailureCode.iaLimiteExcedido);
+      expect(await erro(500, '{}'), FailureCode.serverStatus);
+      expect(await erro(200, 'isto não é json'), FailureCode.iaFalhaDoServico);
     });
   });
 }

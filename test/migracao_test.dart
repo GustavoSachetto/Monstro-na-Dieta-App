@@ -2,9 +2,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monstro_na_dieta/core/storage/app_database.dart';
-import 'package:monstro_na_dieta/core/storage/schema.dart';
-import 'package:monstro_na_dieta/core/storage/seed.dart';
+import 'package:monstro_na_dieta/core/database/app_database.dart';
+import 'package:monstro_na_dieta/core/database/schema.dart';
+import 'package:monstro_na_dieta/core/database/seed.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -32,6 +32,7 @@ void main() {
               criarMensagemAudio,
               criarMensagemSuporte,
               criarPreferencia,
+              criarLogEvento,
             ].contains(sql)) {
               continue;
             }

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:monstro_na_dieta/features/assistente/domain/audio.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/entity/audio.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/repository/gravador_repository.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/repository/tocador_repository.dart';
 
-class GravadorFalso implements Gravador {
+class GravadorFalso implements GravadorRepository {
   GravadorFalso({this.permitido = true});
 
   bool permitido;
@@ -34,7 +36,7 @@ class GravadorFalso implements Gravador {
   Future<void> descartar() async => chamadas.add('descartar');
 }
 
-class TocadorFalso implements Tocador {
+class TocadorFalso implements TocadorRepository {
   final chamadas = <String>[];
   final fimDoAudio = StreamController<void>.broadcast(sync: true);
 

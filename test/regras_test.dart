@@ -1,24 +1,24 @@
-import 'package:monstro_na_dieta/features/alimentos/domain/alimento.dart';
-import 'package:monstro_na_dieta/features/treino/presentation/widgets/demonstracoes.g.dart';
-import 'package:monstro_na_dieta/features/treino/presentation/widgets/demonstracoes_extras.dart';
-import 'package:monstro_na_dieta/features/treino/presentation/widgets/olhos.dart';
-import 'package:monstro_na_dieta/core/widgets/imagens.dart';
-import 'package:monstro_na_dieta/features/treino/presentation/widgets/demonstracao.dart';
+import 'package:monstro_na_dieta/features/alimentos/domain/entity/alimento.dart';
+import 'package:monstro_na_dieta/features/treino/presentation/widget/demonstracoes.g.dart';
+import 'package:monstro_na_dieta/features/treino/presentation/widget/demonstracoes_extras.dart';
+import 'package:monstro_na_dieta/features/treino/presentation/widget/olhos.dart';
+import 'package:monstro_na_dieta/core/ui/widgets/imagens.dart';
+import 'package:monstro_na_dieta/features/treino/presentation/widget/demonstracao.dart';
 
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monstro_na_dieta/core/di/injector.dart';
-import 'package:monstro_na_dieta/core/domain/foto.dart';
-import 'package:monstro_na_dieta/core/domain/usuario_local.dart';
-import 'package:monstro_na_dieta/core/storage/divisao_inicial.dart';
+import 'package:monstro_na_dieta/core/ui/l10n/formatadores.dart';
+import 'package:monstro_na_dieta/features/foto/domain/entity/foto.dart';
+import 'package:monstro_na_dieta/core/consts/app_consts.dart';
+import 'package:monstro_na_dieta/core/database/divisao_inicial.dart';
 import 'package:monstro_na_dieta/core/utils/datas.dart';
-import 'package:monstro_na_dieta/features/auth/domain/sessao.dart';
-import 'package:monstro_na_dieta/features/dieta/domain/meta_dieta.dart';
-import 'package:monstro_na_dieta/features/refeicoes/domain/medir_em_colheres.dart';
-import 'package:monstro_na_dieta/features/refeicoes/domain/prato_estimado.dart';
-import 'package:monstro_na_dieta/features/refeicoes/domain/registro_refeicao.dart';
-import 'package:monstro_na_dieta/features/utensilios/domain/utensilio.dart';
+import 'package:monstro_na_dieta/features/auth/domain/entity/sessao.dart';
+import 'package:monstro_na_dieta/features/dieta/domain/entity/meta_dieta.dart';
+import 'package:monstro_na_dieta/features/refeicoes/domain/usecase/medir_em_colheres.dart';
+import 'package:monstro_na_dieta/features/refeicoes/presentation/bloc/prato_estimado.dart';
+import 'package:monstro_na_dieta/features/refeicoes/domain/entity/registro_refeicao.dart';
+import 'package:monstro_na_dieta/features/utensilios/domain/entity/utensilio.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 import 'apoio.dart';
@@ -158,7 +158,7 @@ void main() {
   });
 
   late Database db;
-  late Injector app;
+  late App app;
 
   setUp(() async => (db, app) = await abrirApp());
   tearDown(() => db.close());

@@ -1,24 +1,23 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monstro_na_dieta/features/assistente/domain/audio.dart';
-import 'package:monstro_na_dieta/features/assistente/presentation/gravacao_controller.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/entity/audio.dart';
+import 'package:monstro_na_dieta/features/assistente/domain/usecase/gravar_audio_usecase.dart';
+import 'package:monstro_na_dieta/features/assistente/presentation/bloc/gravacao_bloc.dart';
 
 import 'apoio.dart';
 import 'audio_falso.dart';
 
 void main() {
   late GravadorFalso gravador;
-  late GravacaoController g;
+  late GravacaoBloc g;
   late List<int> enviados;
 
   setUp(() {
     gravador = GravadorFalso();
     enviados = [];
-    g = GravacaoController(
-      gravador,
-      aoEnviar: (_, segundos) async => enviados.add(segundos),
-    );
+    g = GravacaoBloc(loggerMudo(), GravarAudioUseCase(gravador))
+      ..aoEnviar = (_, segundos) async => enviados.add(segundos);
   });
 
   testWidgets('segurar grava e soltar envia; toque curto descarta', (t) async {

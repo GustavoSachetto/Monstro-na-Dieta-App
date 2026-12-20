@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monstro_na_dieta/app.dart';
-import 'package:monstro_na_dieta/core/widgets/barra_menu.dart';
+import 'package:monstro_na_dieta/core/ui/widgets/barra_menu.dart';
 
 import 'apoio.dart';
 import 'modelo_falso.dart';
@@ -60,7 +60,7 @@ void main() {
       }
     }
 
-    await tester.pumpWidget(MonstroApp(injector: app));
+    await tester.pumpWidget(const MonstroApp());
     await assentar();
 
     // campos e botões do login têm a mesma altura

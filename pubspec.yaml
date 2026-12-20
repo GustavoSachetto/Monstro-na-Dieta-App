@@ -31,12 +31,17 @@ dependencies:
   timezone: ^0.11.2
   device_info_plus: ^13.3.0
   connectivity_plus: ^7.3.1
+  get_it: ^9.3.0
+  injectable: ^3.0.0
+  flutter_bloc: ^9.1.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  build_runner: ^2.16.2+1
+  injectable_generator: ^3.1.4
 
 flutter:
   generate: true

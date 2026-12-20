@@ -21,7 +21,7 @@ migrate_working_dir/
 # The .vscode folder contains launch configuration and tasks you configure in
 # VS Code which you may wish to be included in version control, so this line
 # is commented out by default.
-#.vscode/
+.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -49,3 +49,23 @@ app.*.map.json
 
 # chave do Gemini
 .env
+.env.*
+!.env.example
+
+# Configurações locais de ferramentas e IDEs
+.claude/
+devtools_options.yaml
+.vscode/*.log
+*.code-workspace
+Thumbs.db
+desktop.ini
+
+# Node.js (scripts/ não tem dependências, mas evita lixo se alguém instalar)
+node_modules/
+npm-debug.log*
+
+# Backups e saídas de ferramentas
+*.bundle
+*.zip
+*.bak
+*.tmp
