@@ -3,7 +3,6 @@ import '../../../../core/log/app_logger.dart';
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/ui/l10n/l10n.dart';
@@ -64,7 +63,6 @@ class AgendaDeLembretes {
             );
       if (resultado.isSuccess) _ultima = atual;
     } catch (erro) {
-      debugPrint('Falha ao agendar lembretes: $erro');
       await _log.erro(
         'notificacoes',
         'falha_inesperada_ao_agendar',

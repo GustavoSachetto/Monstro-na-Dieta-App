@@ -2,7 +2,6 @@ import '../../../../core/log/app_logger.dart';
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -73,7 +72,6 @@ class GravacaoBloc extends Cubit<GravacaoState> {
     try {
       permitido = await _gravador.iniciar();
     } catch (erro) {
-      debugPrint('Falha ao gravar: $erro');
       _log.erro('audio', 'falha_ao_gravar', erro: erro);
       falhou = true;
     }

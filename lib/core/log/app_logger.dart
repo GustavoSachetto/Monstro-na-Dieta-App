@@ -25,9 +25,7 @@ class AppLogger {
   Future<void> iniciar() async {
     try {
       await _origem.iniciar();
-    } catch (falha) {
-      debugPrint('Falha ao iniciar o log: $falha');
-    }
+    } catch (_) {}
   }
 
   Future<void> sucesso(
@@ -84,9 +82,7 @@ class AppLogger {
     if (exibirNoDebug) _exibir(evento);
     try {
       await _repository.registrar(evento);
-    } catch (falha) {
-      debugPrint('Falha ao gravar log: $falha');
-    }
+    } catch (_) {}
   }
 
   void _exibir(EventoLog evento) {

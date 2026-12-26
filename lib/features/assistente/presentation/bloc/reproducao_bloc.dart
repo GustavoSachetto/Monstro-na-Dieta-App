@@ -2,7 +2,6 @@ import '../../../../core/log/app_logger.dart';
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -72,7 +71,6 @@ class ReproducaoBloc extends Cubit<ReproducaoState> {
       await _tocador.tocar(audio, mensagemId);
       return true;
     } catch (erro) {
-      debugPrint('Falha ao tocar: $erro');
       _log.erro('audio', 'falha_ao_tocar', erro: erro);
       _limpar();
       return false;

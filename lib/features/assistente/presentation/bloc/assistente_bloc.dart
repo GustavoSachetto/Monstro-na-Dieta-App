@@ -225,8 +225,7 @@ class AssistenteBloc extends Cubit<AssistenteState> {
         case Error(:final failure):
           await _dizer(Autor.assistente, failure.localizada);
       }
-    } catch (erro, pilha) {
-      debugPrint('Falha no assistente: $erro\n$pilha');
+    } catch (erro) {
       await _log.erro(
         'assistente',
         'falha_inesperada_ao_conversar',
@@ -274,7 +273,6 @@ class AssistenteBloc extends Cubit<AssistenteState> {
         ResumoConversa(texto: data, ateMensagemId: bloco.last.id!),
       );
     } else {
-      debugPrint('Falha ao resumir: ${texto.failureOrNull?.code.name}');
       return resumos;
     }
     return (await _listarResumos()).dataOrNull ?? resumos;
